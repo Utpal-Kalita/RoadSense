@@ -1,0 +1,423 @@
+RoadSense — PRD
+
+
+
+
+RoadSense — PRD
+Configure 2026 (Condense × Bosch MPS) · Team CFG-94EE · ​Nov 27, 2026 · ​@Utpal
+
+
+Overview
+RoadSense turns any smartphone in a moving vehicle into a live road-safety sensor,
+streaming through Condense's managed Kafka. One stream of accelerometer, gyroscope
+and GPS data powers three features: a crowdsourced road-hazard map, a per-trip driver
+safety score, and automatic crash detection with an SOS alert.
+
+Problem. Potholes, unmarked speed breakers and risky driving cause crashes, yet the
+data to spot them is scattered or missing. Dedicated telematics boxes are costly, so most
+two-wheelers, taxis and small fleets in India have no road or driver insight at all.
+
+Hackathon fit. Configure 2026 asks for a real-time mobility pipeline on Condense's
+workspace and managed Kafka, using live data. RoadSense generates its own live data
+from real rides, runs a multi-stage streaming pipeline, and targets Bosch MPS themes:
+fleet safety, insurance telematics and road infrastructure.
+
+
+Goals and non-goals
+The goal is a working end-to-end live demo by November 29, 11:59 PM IST, built solo in two
+days.
+
+Goals
+
+      Stream real sensor data from at least one phone into Condense Kafka with under 2
+      seconds end-to-end latency.
+      Detect road hazards live and confirm them only when multiple trips agree.
+      Score each trip on harsh braking, sharp cornering and speeding, adjusted for known
+      hazards.
+      Fire a crash SOS alert with location within 5 seconds of a simulated impact.
+      Show everything on one live dashboard and in a demo video.
+
+Non-goals
+
+      Native iOS or Android apps. A mobile web page using browser sensor APIs is enough.
+      Machine learning models. Rule-based detection with tuned thresholds is faster to
+      build and explain.
+      User accounts, billing, or real emergency-service integration.
+      Production-grade accuracy. The demo needs believable detection, not certified
+      results.
+
+
+                                                                                      Page 1 of 9
+RoadSense — PRD
+
+
+
+
+Judging alignment. Judging criteria haven't been published in the brief, so this plan
+assumes the usual ones. Real-time live data is covered by real rides. Depth of Condense
+and Kafka use is covered by four topics and three independent consumers. Mobility
+impact is covered by safety for drivers, fleets and cities. Demo quality is covered by three
+visible "cause and effect" moments.
+
+
+Users and use cases
+Four users get value from the same stream; the demo shows the first two live and pitches
+the other two.
+
+
+  User                        Need                               What RoadSense gives them
+
+  Fleet operator              Know which drivers are risky       Live trip scores per driver,
+  (delivery, cabs, buses)     and react fast to incidents        crash alerts with location
+
+  Driver or rider             Avoid bad roads, get help after    Hazard warnings on the map,
+                              a crash                            automatic SOS
+
+  City road authority         Find and prioritise road repairs   Confirmed hazard map with hit
+                                                                 counts per location
+
+  Insurer                     Price risk on real behaviour       Trip scores adjusted for road
+                                                                 conditions, so drivers aren't
+                                                                 blamed for potholes
+
+
+Core user story. As a fleet manager, I watch a live map of my vehicles. I see hazards
+appear as drivers report them, each driver's score update during the trip, and an alert the
+moment a vehicle crashes.
+
+
+Features and requirements
+P0 features make a complete submission on their own; P1 and P2 are added only if time
+allows.
+
+
+  ID        Feature                   Requirement                                          Priority
+
+  F1        Sensor capture page       Mobile web page reads accelerometer,                 P0
+                                      gyroscope and GPS, batches readings every
+                                      500 ms, sends to Kafka. Works on Android
+                                      Chrome over HTTPS.
+
+
+
+
+                                                                                                Page 2 of 9
+RoadSense — PRD
+
+
+
+
+  ID        Feature                   Requirement                                        Priority
+
+  F2        Ride recorder and         Saves raw rides to a file and replays them into    P0
+            replayer                  Kafka at real speed, as a demo backup.
+
+  F3        Hazard detection          Flags bumps and potholes from vertical             P0
+                                      acceleration spikes, tagged with location and
+                                      speed.
+
+  F4        Hazard confirmation       Clusters hits within 15 m; marks a hazard          P0
+                                      confirmed after 3 hits from at least 2 trips.
+
+  F5        Live dashboard map        Shows vehicles, candidate and confirmed            P0
+                                      hazards, updating within 2 seconds.
+
+  F6        Driver event detection    Flags harsh braking, harsh acceleration, sharp     P1
+                                      cornering and speeding.
+
+  F7        Trip safety score         Starts at 100 per trip, deducts per event, skips   P1
+                                      deductions near confirmed hazards.
+
+  F8        Crash detection and SOS   Detects impact plus stillness; shows an alert      P1
+                                      with map location and time.
+
+  F9        Hazard heatmap and        Hits per hazard, worst road stretches, events      P2
+            stats                     per km.
+
+  F10       SOS notification          Sends the alert to a Telegram or Discord           P2
+                                      webhook.
+
+
+Non-functional requirements
+
+       End-to-end latency from sensor reading to dashboard: under 2 seconds.
+       Pipeline handles 3 phones at 50 Hz without lag (about 150 readings per second).
+       Every message carries device ID, trip ID and timestamp, so any alert traces back to
+       raw data.
+       No personal data beyond an anonymous device ID.
+
+
+System architecture
+One ingest topic fans out to three independent consumers, each publishing its own
+output topic for the dashboard.
+
+
+
+
+                                                                                              Page 3 of 9
+RoadSense — PRD
+
+
+
+
+RoadSense pipeline · 1 ingest topic, 3 consumers, 3 output topics
+
+The hazard detector's confirmed hazards also feed the driver scorer, so braking for a
+pothole costs no points. Consumers run as Condense transforms where possible; if that's
+slow to set up, run them as small Python or Node services reading from Condense's Kafka.
+
+Message schema for raw-telemetry (one batch per message, keyed by device_id so
+each device stays in order):
+
+
+
+
+                                                                                        Page 4 of 9
+RoadSense — PRD
+
+
+
+
+  {
+      "device_id": "phone-a1",
+      "trip_id": "trip-20261128-01",
+      "sent_at": 1764316800500,
+      "gps": {"lat": 28.6139, "lon": 77.2090, "speed_kmh": 32.4, "heading": 118},
+      "samples": [
+          {"t": 1764316800000, "ax": 0.02, "ay": -0.11, "az": 0.98, "gx": 1.2,
+  "gy": 0.4, "gz": -3.1}
+      ]
+  }
+
+
+
+  Topic              Key         Produced by      Payload highlights
+
+   raw-              device_id   Ingest           GPS fix plus 25 sensor samples per batch
+  telemetry                      gateway
+
+   road-hazards      geohash     Hazard           type, lat/lon, hit count, trips, status
+                                 detector         (candidate or confirmed)
+
+   trip-scores       trip_id     Driver scorer    event type, location, deduction, running
+                                                  score
+
+   sos-alerts        device_id   Crash            lat/lon, peak g, time, status (pending,
+                                 detector         cancelled or sent)
+
+
+
+
+Detection logic
+All detectors are simple threshold rules over short sliding windows; tune the numbers on
+your first recorded ride. Accelerations are in g (1 g = 9.81 m/s²). Phone orientation varies,
+so first estimate gravity with a low-pass filter and use the component along it as "vertical".
+
+Hazard detection (F3, F4)
+
+      Window: 1 second, sliding every 200 ms.
+      Flag a candidate when vertical acceleration swings more than 0.6 g from baseline and
+      speed is above 10 km/h. The speed check filters out phone handling at a standstill.
+      Classify roughly: a sharp single dip then spike suggests a pothole; a slower rise then
+      fall over 0.5 to 1 second suggests a speed breaker.
+      Confirmation: round each candidate to a geohash of precision 8 (about 38 m × 19 m
+      cells), then merge hits within 15 m. Confirm at 3 or more hits from 2 or more distinct
+      trips.
+      Confidence shown on the map = hits ÷ (hits + passes without a hit), once a location
+      has 5 or more passes.
+
+
+
+                                                                                            Page 5 of 9
+RoadSense — PRD
+
+
+
+
+Driver events (F6)
+
+
+  Event                  Rule
+
+  Harsh braking          Forward deceleration over 0.4 g for more than 300
+                         ms, or GPS speed drop over 12 km/h in 1 second
+
+  Harsh acceleration     Forward acceleration over 0.35 g for more than 300
+                         ms
+
+  Sharp cornering        Lateral acceleration over 0.4 g, or gyroscope yaw
+                         rate over 30 °/s above 20 km/h
+
+  Speeding               GPS speed over a set limit (default 50 km/h in city)
+                         for more than 10 seconds
+
+
+Trip score (F7)
+
+      Start at 100. Deduct 5 per harsh brake, 3 per harsh acceleration, 4 per sharp corner, 2
+      per 10 seconds of speeding. Floor at 0.
+      Context rule: if a harsh brake happens within 40 m before a confirmed hazard, don't
+      deduct. Tag it "braked for hazard" instead. This cross-feature link is the main
+      differentiator.
+      Reverse link: 3 or more harsh brakes at one spot from different trips with no known
+      hazard create a new hazard candidate.
+
+Crash detection (F8)
+
+      Trigger: total acceleration magnitude over 3 g (phone sensors often cap near 4 g to 8
+      g).
+      Confirm: within the next 10 seconds, GPS speed under 3 km/h and little motion. This
+      cuts false alarms from a dropped phone while walking.
+      Output: SOS with device ID, location, peak g and time. The capture page shows a 10-
+      second "I'm OK" cancel button before the alert is final.
+
+
+Demo plan and submission checklist
+The demo video runs about 3 minutes, split-screen: phone camera or capture page on one
+side, live dashboard on the other.
+
+  1. Hook (20 s). One line on the problem and the claim: any phone becomes a road-safety
+      sensor.
+  2. Architecture (30 s). The pipeline diagram, showing Condense Kafka topics and the
+      three consumers.
+
+
+
+                                                                                         Page 6 of 9
+RoadSense — PRD
+
+
+
+
+  3. Hazard moment (40 s). Ride over a speed breaker; a candidate pin appears. Replay
+      two more trips; the pin turns to confirmed.
+  4. Driver moment (30 s). Brake hard on open road; the score drops. Brake before the
+      confirmed hazard; no deduction, tagged "braked for hazard".
+  5. Crash moment (30 s). Drop the phone onto a cushion while stopped; the SOS alert
+      fires with location.
+  6. Impact and next steps (30 s). Fleets, insurers, cities; scaling to OEM telematics
+     streams via Condense.
+
+Record ride footage safely: a passenger holds the phone or films, never the driver.
+
+Submission checklist
+
+      Confirm the Google Form fields in the Discord announcements early on Nov 28
+      Public GitHub repo with README, architecture diagram and setup steps
+      Demo video uploaded (YouTube unlisted or Drive, link viewable by anyone)
+      Screenshots of the Condense workspace showing topics and live throughput
+      Live dashboard link, if the form allows, with replay running so judges see data
+      Short write-up: problem, solution, how Kafka and Condense are used, what's next
+      Submitted before Nov 29, 11:59 PM IST; aim for 9:00 PM to leave a buffer
+
+
+Build timeline
+Day 1 ends with all P0 features working on recorded rides; Day 2 adds P1, the video and the
+submission. Times are IST.
+
+
+  Day             Time     Block                           Done when
+
+  Nov             09:00–   Condense setup                  A test message produced and
+  28              11:00                                    consumed on a Condense topic
+
+  Nov             11:00–   Capture page and gateway (F1)   Phone readings land in raw-
+  28              13:30                                    telemetry
+
+  Nov             13:30–   Record rides                    3 or more rides recorded, with
+  28              14:30                                    bumps and hard brakes noted by
+                                                           time
+
+  Nov             14:30–   Replayer (F2)                   Recorded rides replay into Kafka at
+  28              15:30                                    real speed
+
+  Nov             15:30–   Hazard detector and             Candidates and confirmed hazards
+  28              19:00    confirmation (F3, F4)           in road-hazards
+
+
+
+
+                                                                                          Page 7 of 9
+RoadSense — PRD
+
+
+
+
+  Day             Time     Block                                Done when
+
+  Nov             19:00–   Dashboard map (F5)                   Live map shows vehicles and hazard
+  28              23:00                                         pins
+
+  Nov             09:00–   Driver events and score (F6,         Live score with hazard context rule
+  29              12:00    F7)
+
+  Nov             12:00–   Crash detection (F8)                 SOS fires on a cushion drop, not on
+  29              14:00                                         normal handling
+
+  Nov             14:00–   Final test ride and tuning           Success metrics met on a fresh ride
+  29              15:30
+
+  Nov             15:30–   P2 extras or bug fixes               Feature freeze at 18:00
+  29              18:00
+
+  Nov             18:00–   Demo video and README                Video uploaded, repo public
+  29              20:30
+
+  Nov             20:30–   Submit                               Google Form sent, with 3 hours of
+  29              21:00                                         buffer before 23:59
+
+
+
+
+Risks and success metrics
+The biggest risk is unfamiliarity with Condense's workspace, so tackle it first on Nov 28.
+
+
+  Risk                                                  Mitigation
+
+  Condense setup or custom transforms take              Spend the first 2 hours on a hello-world
+  longer than expected                                  produce and consume. Fall back to running
+                                                        consumers outside Condense, reading from
+                                                        its Kafka topics.
+
+  Phone browser blocks sensor access                    Serve over HTTPS; iOS Safari needs a user
+                                                        tap to grant motion permission. Test on
+                                                        Android Chrome first.
+
+  Thresholds misfire on real rides                      Record rides early and tune offline with the
+                                                        replayer.
+
+  No vehicle or bad weather for live riding             Replay recorded rides; as a last resort, walk
+                                                        with the phone and tap it to simulate bumps.
+
+  Live demo breaks during judging                       Video is the primary deliverable; replayer
+                                                        keeps the dashboard populated.
+
+
+
+
+                                                                                                 Page 8 of 9
+RoadSense — PRD
+
+
+
+
+  Risk                                             Mitigation
+
+  Running out of time solo                         Strict P0, then P1, then P2 order. Feature
+                                                   freeze at 6:00 PM on Nov 29.
+
+
+Success metrics for the demo
+
+      Sensor-to-dashboard latency under 2 seconds, shown on screen.
+      At least 1 hazard confirmed from 3 real or replayed trips.
+      At least 80% of deliberate bumps and hard brakes in test rides detected.
+      Zero false crash alerts across all test rides.
+      Submission in before 11:59 PM IST on Nov 29.
+
+
+
+
+                                                                                                Page 9 of 9
+
