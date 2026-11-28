@@ -5,6 +5,7 @@ RS_KAFKA_SECURITY    PLAINTEXT (default) | SASL_SSL | SSL | SASL_PLAINTEXT
 RS_KAFKA_SASL_MECH   PLAIN | SCRAM-SHA-256 | SCRAM-SHA-512
 RS_KAFKA_USER / RS_KAFKA_PASSWORD   read from env only, never logged
 RS_TOPIC_PREFIX      optional prefix if the workspace names topics differently
+RS_GROUP_PREFIX      prefix added to every consumer group id (defaults to RS_TOPIC_PREFIX)
 """
 import json
 import os
@@ -19,6 +20,7 @@ if BUS == "kafka":
     from kafka import KafkaConsumer, KafkaProducer
 
 PREFIX = os.environ.get("RS_TOPIC_PREFIX", "")
+GROUP_PREFIX = os.environ.get("RS_GROUP_PREFIX", PREFIX)  # consumer groups must start with the workspace prefix on Condense (ACL)
 RAW = PREFIX + "raw-telemetry"
 HAZARDS = PREFIX + "road-hazards"
 SCORES = PREFIX + "trip-scores"
@@ -97,10 +99,11 @@ def producer():
 
 
 def consumer(topics, group, latest=True):
-    gid = group or f"anon-{uuid.uuid4().hex[:6]}"
+    gid = GROUP_PREFIX + (group or f"anon-{uuid.uuid4().hex[:6]}")
     if BUS == "memory":
         return _MemConsumer(topics, gid)
     return KafkaConsumer(*topics, group_id=gid, enable_auto_commit=True,
                          auto_offset_reset="latest" if latest else "earliest",
                          value_deserializer=lambda b: json.loads(b.decode()),
                          consumer_timeout_ms=1000, **_conf())
+
