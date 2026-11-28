@@ -1,5 +1,5 @@
 import json, sys, os
-os.environ["RS_BUS"]="memory"; sys.path.insert(0,"/tmp/rsint")
+os.environ["RS_BUS"]="memory"; HERE=os.path.dirname(os.path.abspath(__file__)); CF=os.path.dirname(HERE); sys.path.insert(0,os.path.dirname(CF))
 from rs.processors import *
 from rs.geo import geohash
 PLANS={"hazards":[["hazards-a","hazards-c","hazards-d"],["hazards-b"]],"crash":[["crash"]],"cushion":[["cushion"]],"vehicle_drop":[["vehicle_drop"]]}
@@ -26,7 +26,7 @@ def run(sc):
     for stage in PLANS[sc]:
         ev=[]
         for n in stage:
-            bs=json.load(open(f"/tmp/rscf/public/rides/{n}.json")); t0=bs[0]["samples"][0]["t"]
+            bs=json.load(open(f"{CF}/public/rides/{n}.json")); t0=bs[0]["samples"][0]["t"]
             for b in bs: ev.append((b["samples"][-1]["t"]-t0,n,b))
         ev.sort(key=lambda x:(x[0],x[1]))
         for _,_,b in ev: pub("raw",dict(b,synthetic_or_replayed=True))
