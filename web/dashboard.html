@@ -92,6 +92,8 @@ tbody tr{cursor:pointer}tbody tr:hover td{background:#f6f8f5}
 .tg:hover{border-color:var(--ink-2);color:var(--ink)}
 .tg.on{color:#fff;background:var(--sign);border-color:var(--sign)}
 .tg i{width:9px;height:9px;border-radius:2px}
+.tg svg{width:14px;height:14px}
+.drawer .ch button{display:inline-flex}
 
 /* live map */
 .livemap{position:relative;flex:1;min-height:580px;overflow:hidden;display:flex}
@@ -99,6 +101,9 @@ tbody tr{cursor:pointer}tbody tr:hover td{background:#f6f8f5}
 .toolbar{position:absolute;top:12px;left:58px;right:12px;z-index:500;display:flex;gap:6px;flex-wrap:wrap}
 .drawer{position:absolute;top:0;right:0;bottom:0;width:350px;max-width:100%;z-index:600;background:#fff;border-left:1px solid var(--rule);transform:translateX(100%);transition:transform .35s var(--ease);display:flex;flex-direction:column;box-shadow:-12px 0 30px -18px rgb(24 32 28 / .35)}
 .drawer.on{transform:none}
+.livemap:has(.drawer.on) .toolbar{right:362px}
+.tg.on i{box-shadow:0 0 0 1.5px #fff}
+.tg:not(.on){background:transparent;border-style:dashed;color:var(--mute)}
 .drawer .ch button{border:0;background:none;color:var(--mute);font-size:22px;line-height:1;padding:4px 6px;cursor:pointer;border-radius:4px}
 .kv{display:grid;grid-template-columns:124px 1fr;font-size:14px}
 .kv div{padding:9px 0;border-bottom:1px solid var(--rule)}
@@ -176,7 +181,10 @@ tbody tr{cursor:pointer}tbody tr:hover td{background:#f6f8f5}
   .top{flex-wrap:wrap;height:auto;padding:12px 16px;gap:8px}.brand{width:auto}.crumb{display:none}
   .side{flex-direction:row;overflow-x:auto;padding:8px 16px}
   .side h6,.side .note,.demo{display:none}.nav{width:auto;white-space:nowrap}
-  main{padding:16px}.drivers{grid-template-columns:1fr}.sosGrid{grid-template-columns:repeat(2,auto)}
+  main{padding:16px}.drivers{grid-template-columns:1fr}
+  #upd,.chip:has(#upd){display:none}.chip{height:26px;font-size:12px}
+  #trips th:nth-child(2),#trips td:nth-child(2),#trips th:nth-child(4),#trips td:nth-child(4),#trips th:nth-child(5),#trips td:nth-child(5){display:none}
+  #trips td,#trips th{padding:10px 12px}.sosGrid{grid-template-columns:repeat(2,auto)}
   .kpi .v{font-size:32px}.drawer{width:100%}.callout{flex-direction:column}
 }
 </style></head><body>
@@ -195,13 +203,7 @@ tbody tr{cursor:pointer}tbody tr:hover td{background:#f6f8f5}
   </header>
 
   <nav class="side">
-    <button class="nav on" data-v="overview"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>Overview</button>
-    <button class="nav" data-v="map"><svg viewBox="0 0 24 24"><path d="M9 4 3 6.5v13.5l6-2.5 6 2.5 6-2.5V4l-6 2.5z"/><path d="M9 4v13.5M15 6.5V20"/></svg>Live Map<span class="ct" id="ctV"></span></button>
-    <button class="nav" data-v="hazards"><svg viewBox="0 0 24 24"><path d="M12 3 2 20h20z"/><path d="M12 10v4M12 17v.5"/></svg>Road Hazards<span class="ct" id="ctH"></span></button>
-    <button class="nav" data-v="drivers"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 12 16 8"/><path d="M7 15h.01M12 6.5v.01M17 15h.01"/></svg>Driver Safety<span class="ct" id="ctD"></span></button>
-    <button class="nav" data-v="sos"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z"/><path d="M12 8v5M12 16v.5"/></svg>Crash &amp; SOS<span class="ct" id="ctS"></span></button>
-    <button class="nav" data-v="telemetry"><svg viewBox="0 0 24 24"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg>Telemetry</button>
-    <h6>Simulated scenarios</h6>
+    <h6 style="margin-top:4px">Simulated scenarios</h6>
     <div class="demo">
       <button class="pri" data-s="hazards" title="4 synthetic trips over the same road">Run simulated trips</button>
       <button data-s="crash" title="Synthetic in-vehicle impact then stillness">Simulated vehicle impact</button>
@@ -209,6 +211,13 @@ tbody tr{cursor:pointer}tbody tr:hover td{background:#f6f8f5}
       <button data-s="vehicle_drop" title="Phone dropped in a moving vehicle: no alert expected">Drop while driving</button>
       <button id="reset">Reset view</button>
     </div>
+    <h6>Views</h6>
+    <button class="nav on" data-v="overview"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>Overview</button>
+    <button class="nav" data-v="map"><svg viewBox="0 0 24 24"><path d="M9 4 3 6.5v13.5l6-2.5 6 2.5 6-2.5V4l-6 2.5z"/><path d="M9 4v13.5M15 6.5V20"/></svg>Live Map<span class="ct" id="ctV"></span></button>
+    <button class="nav" data-v="hazards"><svg viewBox="0 0 24 24"><path d="M12 3 2 20h20z"/><path d="M12 10v4M12 17v.5"/></svg>Road Hazards<span class="ct" id="ctH"></span></button>
+    <button class="nav" data-v="drivers"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 12 16 8"/><path d="M7 15h.01M12 6.5v.01M17 15h.01"/></svg>Driver Safety<span class="ct" id="ctD"></span></button>
+    <button class="nav" data-v="sos"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z"/><path d="M12 8v5M12 16v.5"/></svg>Crash &amp; SOS<span class="ct" id="ctS"></span></button>
+    <button class="nav" data-v="telemetry"><svg viewBox="0 0 24 24"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg>Telemetry</button>
     <div class="note">Rule-based detection with fixed thresholds, not machine learning. Crash alerts appear on this dashboard only; nothing is sent to emergency services or anyone else.</div>
   </nav>
 
@@ -223,17 +232,17 @@ tbody tr{cursor:pointer}tbody tr:hover td{background:#f6f8f5}
       </div>
       <div class="grid-ov">
         <div class="card mapwrap">
-          <div class="ch"><h3>Live map</h3><span class="sp"></span><button class="tg" data-goto="map">Open full map →</button></div>
+          <div class="ch"><h3>Live map</h3><span class="sp"></span><button class="tg" data-goto="map">Open full map<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></button></div>
           <div class="map" id="mapO"></div>
-          <div class="legend"><span><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.5" fill="#0b5cad" stroke="#fff" stroke-width="2"/></svg>Vehicle</span><span><svg viewBox="0 0 16 16"><path d="M8 1.6 15 14.2H1z" fill="#f2a900" stroke="#c8102e" stroke-width="1.8" stroke-linejoin="round"/></svg>Candidate hazard</span><span><svg viewBox="0 0 16 16"><path d="M8 1.6 15 14.2H1z" fill="#fff" stroke="#c8102e" stroke-width="1.8" stroke-linejoin="round"/></svg>Confirmed hazard</span><span><svg viewBox="0 0 16 16"><path d="M5.2 1h5.6L15 5.2v5.6L10.8 15H5.2L1 10.8V5.2z" fill="#c8102e"/></svg>Crash alert</span></div>
+          <div class="legend"><span><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.5" fill="#0b5cad" stroke="#fff" stroke-width="2"/></svg>Vehicle</span><span><svg viewBox="0 0 16 16"><path d="M8 1.6 15 14.2H1z" fill="#f2a900" stroke="#c8102e" stroke-width="1.8" stroke-linejoin="round"/></svg>Candidate hazard</span><span><svg viewBox="0 0 16 16"><path d="M8 1.6 15 14.2H1z" fill="#fff" stroke="#c8102e" stroke-width="1.8" stroke-linejoin="round"/></svg>Confirmed hazard</span><span><svg viewBox="0 0 16 16"><path d="M5.2 1h5.6L15 5.2v5.6L10.8 15H5.2L1 10.8V5.2z" fill="#c8102e" stroke="#fff" stroke-width=".8"/><text x="8" y="10.4" text-anchor="middle" font-family="Overpass,sans-serif" font-weight="800" font-size="5" fill="#fff">SOS</text></svg>Crash alert</span></div>
         </div>
         <div class="card" style="display:flex;flex-direction:column">
           <div class="ch"><h3>Live activity</h3><span class="sp"></span><span class="mute num" id="feedN">0 events</span></div>
-          <div class="feed" id="feed"><div class="empty">Waiting for events from the stream.<br>Run a simulated scenario from the sidebar.</div></div>
+          <div class="feed" id="feed"><div class="empty">Waiting for events from the stream.<br>Start a simulated scenario, or stream a phone from the capture page.</div></div>
         </div>
       </div>
       <div class="card">
-        <div class="ch"><h3>Recent trips</h3><span class="sp"></span><button class="tg" data-goto="drivers">Driver safety →</button></div>
+        <div class="ch"><h3>Recent trips</h3><span class="sp"></span><button class="tg" data-goto="drivers">Driver safety<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></button></div>
         <div id="trips"><div class="empty">No trips yet</div></div>
       </div>
     </section>
@@ -246,14 +255,14 @@ tbody tr{cursor:pointer}tbody tr:hover td{background:#f6f8f5}
         <div class="toolbar" id="filters">
           <button class="tg on" data-f="vehicles"><i style="background:var(--blue)"></i>Vehicles</button>
           <button class="tg on" data-f="trails"><i style="background:#93B9FB"></i>Trails</button>
-          <button class="tg on" data-f="pothole"><i style="background:var(--ink2)"></i>Potholes</button>
-          <button class="tg on" data-f="speed_breaker"><i style="background:var(--ink2)"></i>Speed breakers</button>
+          <button class="tg on" data-f="pothole"><i style="background:var(--caution)"></i>Potholes</button>
+          <button class="tg on" data-f="speed_breaker"><i style="background:var(--caution)"></i>Speed breakers</button>
           <button class="tg on" data-f="brake_spot"><i style="background:var(--violet)"></i>Repeat-braking spots</button>
           <button class="tg on" data-f="candidate"><i style="background:var(--amber)"></i>Candidate</button>
           <button class="tg on" data-f="confirmed"><i style="background:var(--red)"></i>Confirmed</button>
         </div>
-        <div class="legend"><span><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.5" fill="#0b5cad" stroke="#fff" stroke-width="2"/></svg>Vehicle</span><span><svg viewBox="0 0 16 16"><path d="M8 1.6 15 14.2H1z" fill="#f2a900" stroke="#c8102e" stroke-width="1.8" stroke-linejoin="round"/></svg>Candidate (needs more trips)</span><span><svg viewBox="0 0 16 16"><path d="M8 1.6 15 14.2H1z" fill="#fff" stroke="#c8102e" stroke-width="1.8" stroke-linejoin="round"/></svg>Confirmed (3+ hits, 2+ trips)</span><span><svg viewBox="0 0 16 16"><path d="M8 1.6 15 14.2H1z" fill="#fdf3d6" stroke="#3c4741" stroke-width="1.8" stroke-dasharray="2.4 1.6"/></svg>Repeat-braking spot</span><span><svg viewBox="0 0 16 16"><path d="M5.2 1h5.6L15 5.2v5.6L10.8 15H5.2L1 10.8V5.2z" fill="#c8102e"/></svg>Crash alert</span></div>
-        <aside class="drawer" id="drawer"><div class="ch"><h3 id="dK">Details</h3><span class="sp"></span><button id="dX" aria-label="Close">×</button></div><div class="cb" id="dB"></div></aside>
+        <div class="legend"><span><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.5" fill="#0b5cad" stroke="#fff" stroke-width="2"/></svg>Vehicle</span><span><svg viewBox="0 0 16 16"><path d="M8 1.6 15 14.2H1z" fill="#f2a900" stroke="#c8102e" stroke-width="1.8" stroke-linejoin="round"/></svg>Candidate (needs more trips)</span><span><svg viewBox="0 0 16 16"><path d="M8 1.6 15 14.2H1z" fill="#fff" stroke="#c8102e" stroke-width="1.8" stroke-linejoin="round"/></svg>Confirmed (3+ hits, 2+ trips)</span><span><svg viewBox="0 0 16 16"><path d="M8 1.6 15 14.2H1z" fill="#fdf3d6" stroke="#3c4741" stroke-width="1.8" stroke-dasharray="2.4 1.6"/></svg>Repeat-braking spot</span><span><svg viewBox="0 0 16 16"><path d="M5.2 1h5.6L15 5.2v5.6L10.8 15H5.2L1 10.8V5.2z" fill="#c8102e" stroke="#fff" stroke-width=".8"/><text x="8" y="10.4" text-anchor="middle" font-family="Overpass,sans-serif" font-weight="800" font-size="5" fill="#fff">SOS</text></svg>Crash alert</span></div>
+        <aside class="drawer" id="drawer"><div class="ch"><h3 id="dK">Details</h3><span class="sp"></span><button id="dX" aria-label="Close details"><svg viewBox="0 0 16 16" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg></button></div><div class="cb" id="dB"></div></aside>
       </div>
     </section>
 
@@ -338,7 +347,7 @@ function syncVeh(v){
     if(k!=='S'){
       let mk=L_.veh[v.device_id];
       if(!mk){mk=L_.veh[v.device_id]=L.marker(p,{icon:vIcon(),zIndexOffset:1000}).addTo(m)
-        .bindTooltip('',{permanent:k==='L',direction:'right',offset:[10,0],className:'vlabel'});
+        .bindTooltip('',{permanent:false,direction:'top',offset:[0,-10],className:'vlabel'});
         mk.on('click',()=>{go('map');showVeh(v.device_id)})}
       mk.setLatLng(p);mk.setTooltipContent(`${E(v.device_id)} &middot; ${Math.round(v.speed_kmh)} km/h`);
       const tr=S.trips[v.trip_id];let pl=L_.trail[v.trip_id];
@@ -350,7 +359,7 @@ function syncVeh(v){
   if(!fitted){maps.O.setView([v.lat,v.lon],16);maps.L.setView([v.lat,v.lon],16);fitted=true}
 }
 function syncHz(h){for(const k in maps){const m=maps[k];let mk=layers[k].hz[h.hazard_id];
-  if(!mk){mk=layers[k].hz[h.hazard_id]=L.marker([h.lat,h.lon],{icon:hIcon(h)}).addTo(m);mk.on('click',()=>{go('map');showHz(h.hazard_id)})}
+  if(!mk){mk=layers[k].hz[h.hazard_id]=L.marker([h.lat,h.lon],{icon:hIcon(h),zIndexOffset:1500}).addTo(m);mk.on('click',()=>{go('map');showHz(h.hazard_id)})}
   mk.setLatLng([h.lat,h.lon]);mk.setIcon(hIcon(h));
   (k==='L'&&!hzVisible(h))?mk.remove():mk.addTo(m)}}
 function syncSos(a){for(const k in maps){let mk=layers[k].sos[a.alert_id];
@@ -362,8 +371,9 @@ function refilter(){Object.values(S.veh).forEach(syncVeh);Object.values(S.hz).fo
 /* ---------- drawer ---------- */
 let drawerFor=null;
 function openDrawer(k,html){$('dK').textContent=k;$('dB').innerHTML=html;$('drawer').classList.add('on')}
-$('dX').onclick=()=>{$('drawer').classList.remove('on');drawerFor=null};
-function showHz(id){const h=S.hz[id];if(!h)return;drawerFor=['hz',id];
+let selRing=null;function ringAt(lat,lon){if(selRing)selRing.remove();selRing=L.circleMarker([lat,lon],{radius:22,color:'#c8102e',weight:3,fill:false,dashArray:'5 4',interactive:false}).addTo(maps.L)}
+$('dX').onclick=()=>{$('drawer').classList.remove('on');drawerFor=null;if(selRing){selRing.remove();selRing=null}};
+function showHz(id){const h=S.hz[id];if(!h)return;drawerFor=['hz',id];ringAt(h.lat,h.lon);
   const st=h.type==='brake_spot'?'<span class="pill p-violet">Repeat braking</span>':h.status==='confirmed'?'<span class="pill p-red">Confirmed</span>':'<span class="pill p-amber">Candidate</span>';
   const need=h.status==='confirmed'||h.type==='brake_spot'?'':`<div class="hint">Needs ${Math.max(0,3-h.hits)} more hit(s) and ${Math.max(0,2-h.trips.length)} more distinct trip(s) to confirm.</div>`;
   const conf=h.confidence!=null?`<div class="confbar"><div style="display:flex;justify-content:space-between;margin-bottom:6px"><span class="mute">Confidence</span><b class="num">${Math.round(h.confidence*100)}%</b></div><div class="bar"><i style="width:${h.confidence*100}%;background:var(--blue)"></i></div></div>`
@@ -385,7 +395,7 @@ function showVeh(id){const v=S.veh[id];if(!v)return;drawerFor=['veh',id];const t
 /* ---------- feed ---------- */
 function feed(t,color,msg,sub){S.feed.unshift({t,color,msg,sub,id:++S.n});if(S.feed.length>80)S.feed.pop();renderFeed(true)}
 function renderFeed(isNew){const el=$('feed');$('feedN').textContent=S.feed.length+' events';
-  if(!S.feed.length){el.innerHTML='<div class="empty">Waiting for events from the stream.<br>Run a simulated scenario from the sidebar.</div>';return}
+  if(!S.feed.length){el.innerHTML='<div class="empty">Waiting for events from the stream.<br>Start a simulated scenario, or stream a phone from the capture page.</div>';return}
   el.innerHTML=S.feed.slice(0,40).map((f,i)=>`<div class="fi${isNew&&i===0?' new':''}"><span class="t num">${hms(f.t)}</span><span class="b" style="background:${f.color}"></span><span class="m">${f.msg}${f.sub?`<small>${f.sub}</small>`:''}</span></div>`).join('')}
 
 /* ---------- trips & scores ---------- */
@@ -402,7 +412,7 @@ function renderTrips(){const a=Object.values(S.trips).sort((x,y)=>y.start-x.star
     return `<tr data-dev="${E(t.device_id)}"><td><b>${E(t.device_id)}</b></td><td class="num">${E(t.trip_id)}</td><td><span style="display:inline-flex;align-items:center;gap:10px"><b class="num" style="color:${scCol(t.score)}">${t.score}</b><span class="bar"><i style="width:${t.score}%;background:${scCol(t.score)}"></i></span></span></td><td class="num">${(t.dist/1000).toFixed(2)} km</td><td class="num">${pen}${t.events.length>pen?` <span class="mute">+${t.events.length-pen} context</span>`:''}</td><td>${live?'<span class="pill p-blue">● Live</span>':'<span class="pill p-gray">Ended</span>'}</td></tr>`}).join('')}</tbody></table>`;
   $('trips').querySelectorAll('tr[data-dev]').forEach(r=>r.onclick=()=>{go('map');showVeh(r.dataset.dev)});
   $('drv').innerHTML=a.map(t=>{const c=counts(t);const ev=t.events.slice().reverse();
-    return `<div class="card dc"><div class="top2">${ring(t.score)}<div><h4>${E(t.device_id)}</h4><div class="mute num">${E(t.trip_id)}</div><div class="mute num" style="margin-top:6px">${(t.dist/1000).toFixed(2)} km &middot; ${t.events.length} events</div></div></div>
+    return `<div class="card dc"><div class="top2">${ring(t.score)}<div><h4>${E(t.device_id)}</h4><div class="mute num">${E(t.trip_id)}</div><div class="mute num" style="margin-top:6px">${(t.dist/1000).toFixed(2)} km &middot; ${t.events.length} event${t.events.length===1?'':'s'}</div></div></div>
      <div class="counts"><div>Harsh braking<b class="num">${c.harsh_brake}</b></div><div>Sharp cornering<b class="num">${c.sharp_corner}</b></div><div>Harsh acceleration<b class="num">${c.harsh_acceleration}</b></div><div>Speeding<b class="num">${c.speeding}</b></div></div>
      <div class="tl">${ev.length?ev.slice(0,8).map(e=>`<div class="e${e.tag?' ctx':''}"><span class="num mute">${hms(e.t)}</span><span>${e.tag?'Braked for confirmed hazard':E(nice(e.event))}${e.tag?'<small class="mute" style="display:block;font-size:11px">No penalty — road condition, not driver</small>':''}</span><span class="ded num ${e.deduction?'neg':'zero'}">${e.deduction?'−'+e.deduction:'0'} pts</span></div>`).join(''):'<div class="mute" style="padding:6px 0">Clean trip so far</div>'}</div></div>`}).join('')}
 

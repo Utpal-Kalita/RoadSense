@@ -82,8 +82,8 @@ section { padding: 120px 0 0; }
 .roundel--ok { box-shadow: inset 0 0 0 11px var(--ok), 0 10px 24px -14px rgb(24 32 28 / .5); color: var(--ok); }
 .rule b { font-size: 17px; }
 .rule span { font-size: 15px; color: var(--mute); max-width: 22ch; }
-.split { display: grid; grid-template-columns: 1fr 1fr; gap: 56px; align-items: center; }
-.split img { width: 100%; border-radius: 14px; border: 1px solid var(--rule); box-shadow: var(--shadow); display: block; }
+.split { display: grid; grid-template-columns: 1.4fr 1fr; gap: 56px; align-items: center; }
+.split img { width: 100%; height: auto; border-radius: 14px; border: 1px solid var(--rule); box-shadow: var(--shadow); display: block; }
 
 /* crash: red-bordered plate with a running countdown */
 .crash { background: #fff; border-radius: 14px; box-shadow: inset 0 0 0 10px var(--warn), var(--shadow); padding: 40px; display: grid; grid-template-columns: auto 1fr; gap: 32px; align-items: center; }
@@ -109,7 +109,7 @@ section { padding: 120px 0 0; }
 .status ul { margin: 16px 0 0; padding-left: 20px; display: flex; flex-direction: column; gap: 10px; color: var(--ink-2); }
 
 /* close */
-.close { margin: 120px 0 0; }
+.close { margin-top: 120px; }
 .close .gantry__plate { text-align: left; display: grid; grid-template-columns: 1fr auto; gap: 32px; align-items: center; }
 .close h2 { color: #fff; }
 .close p { color: var(--sign-soft); margin-top: 12px; font-size: 18px; }
@@ -247,7 +247,7 @@ footer .sp { flex: 1; }
           <path d="M20 150H560" stroke="#3b403c" stroke-width="34" fill="none"/>
           <path d="M20 150H560" stroke="#f2f2ea" stroke-width="3" stroke-dasharray="22 16" fill="none"/>
           <path d="M520 150C620 150 640 60 740 60H900M520 150H900M520 150C620 150 640 240 740 240H900" stroke="#3b403c" stroke-width="26" fill="none"/>
-          <path d="M900 60H1100M900 150H1100M900 240H1100" stroke="#3b403c" stroke-width="26" fill="none" opacity=".35"/>
+          <path d="M900 60H920M900 150H920M900 240H920" stroke="#3b403c" stroke-width="26" fill="none" opacity=".35"/>
           <g font-weight="800" font-size="15"><rect x="40" y="96" width="120" height="36" rx="5" fill="#0b5cad"/><text x="100" y="119" fill="#fff" text-anchor="middle">Phone 50 Hz</text>
           <rect x="200" y="96" width="132" height="36" rx="5" fill="#fff" stroke="#b9bfb5" stroke-width="1.5"/><text x="266" y="119" fill="#18201c" text-anchor="middle">Gateway /ingest</text>
           <rect x="372" y="88" width="160" height="52" rx="6" fill="#00664f"/><rect x="376" y="92" width="152" height="44" rx="4" fill="none" stroke="#fff" stroke-width="2"/><text x="452" y="119" fill="#fff" text-anchor="middle" font-family="Overpass Mono, monospace">raw-telemetry</text></g>
