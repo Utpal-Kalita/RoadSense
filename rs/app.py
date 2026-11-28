@@ -15,6 +15,7 @@ from pathlib import Path
 
 from fastapi import FastAPI, HTTPException, Request, WebSocket, WebSocketDisconnect
 from fastapi.responses import FileResponse, JSONResponse
+from fastapi.staticfiles import StaticFiles
 
 from . import kafkaio as K
 from . import sim
@@ -228,11 +229,13 @@ async def ws(ws: WebSocket):
 
 
 @app.get("/capture")
+@app.get("/capture.html")
 async def capture():
     return FileResponse(ROOT / "web" / "capture.html")
 
 
 @app.get("/dashboard")
+@app.get("/dashboard.html")
 async def dashboard():
     return FileResponse(ROOT / "web" / "dashboard.html")
 
@@ -242,12 +245,17 @@ async def index():
     return FileResponse(ROOT / "web" / "index.html")
 
 
-@app.get("/assets/{name}")
-async def asset(name: str):
-    f = (ROOT / "web" / "assets" / name).resolve()
-    if f.parent != (ROOT / "web" / "assets").resolve() or not f.is_file():
-        raise HTTPException(404)
-    return FileResponse(f)
+@app.get("/favicon.svg")
+async def favicon():
+    return FileResponse(ROOT / "web" / "favicon.svg")
+
+
+@app.get("/share.jpg")
+async def share():
+    return FileResponse(ROOT / "web" / "share.jpg")
+
+
+app.mount("/assets", StaticFiles(directory=ROOT / "web" / "assets"), name="assets")
 
 
 @app.get("/healthz")
