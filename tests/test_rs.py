@@ -223,3 +223,21 @@ def test_end_to_end_through_kafka_latency_and_sos():
         a = st["alerts"][0]
         assert a["latency_ms"] < 5000
         assert st["latency"]["p95"] < 2000, st["latency"]
+
+
+
+def test_scram_conf_and_group_prefix(monkeypatch):
+    import importlib
+    monkeypatch.setenv("RS_BUS", "memory")
+    monkeypatch.setenv("RS_TOPIC_PREFIX", "ws_")
+    monkeypatch.setenv("RS_KAFKA_SECURITY", "SASL_PLAINTEXT")
+    monkeypatch.setenv("RS_KAFKA_SASL_MECH", "SCRAM-SHA-512")
+    monkeypatch.setenv("RS_KAFKA_USER", "u")
+    monkeypatch.setenv("RS_KAFKA_PASSWORD", "p")
+    from rs import kafkaio as K
+    K = importlib.reload(K)
+    c = K._conf()
+    assert c["sasl_mechanism"] == "SCRAM-SHA-512" and c["security_protocol"] == "SASL_PLAINTEXT"
+    assert K.RAW == "ws_raw-telemetry" and K.GROUP_PREFIX == "ws_"
+    K.consumer([K.RAW], "svc-a")
+    assert "ws_svc-a" in K._mem.groups
