@@ -1,0 +1,2 @@
+{ "name": "roadsense-cf", "private": true, "type": "module",
+  "devDependencies": { "wrangler": "^4", "typescript": "^5", "@cloudflare/workers-types": "^4", "tsx": "^4" } }
