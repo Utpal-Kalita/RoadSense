@@ -28,7 +28,23 @@ Built for Configure 2026 (Condense x Bosch MPS), team CFG-94EE.
 
 ## Pipeline
 
-![architecture](docs/architecture.png)
+```mermaid
+flowchart LR
+  P[phone capture page or replayer] --> G[gateway /ingest]
+  G --> R[(raw-telemetry<br/>key: device_id)]
+  R --> H[hazard-detector]
+  R --> D[driver-scorer]
+  R --> C[crash-detector]
+  H --> RH[(road-hazards<br/>key: geohash)]
+  RH --> D
+  D --> TS[(trip-scores<br/>key: trip_id)]
+  C --> SA[(sos-alerts<br/>key: device_id)]
+  RH --> W[dashboard websocket]
+  TS --> W
+  SA --> W
+```
+
+(The original architecture picture, `docs/architecture.png`, is not in this GitHub copy yet. The diagram above and the text diagram below show the same flow.)
 
 
 ```
