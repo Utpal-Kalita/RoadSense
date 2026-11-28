@@ -1,0 +1,9 @@
+kafka_2.13-3.9.0/
+kafka.tgz
+rides/live-*.jsonl
+__pycache__/
+*.pyc
+.env
+prd.txt
+kafka_python-*.whl
+kafka.tgz
