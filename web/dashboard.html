@@ -1,201 +1,189 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>RoadSense Fleet Console</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<title>RoadSense &middot; Live monitoring</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="/assets/rs.css">
 <style>
-:root{
-  --bg:#0B0F14;--card:#141A22;--card2:#10151C;--line:#1F2733;--line2:#2A3442;
-  --ink:#E6EBF2;--ink2:#A9B4C2;--mute:#6B7787;
-  --blue:#3B82F6;--green:#22C55E;--amber:#F59E0B;--red:#EF4444;--violet:#A78BFA;
-  --r:12px;--rs:8px;--mono:'JetBrains Mono',ui-monospace,Menlo,monospace;
-}
-*{box-sizing:border-box}
-html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:13px/1.45 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
-button{font:inherit;color:inherit;cursor:pointer}
-.num{font-family:var(--mono);font-variant-numeric:tabular-nums}
-.mute{color:var(--mute)}.ink2{color:var(--ink2)}
+/* aliases the dashboard script writes into markup */
+:root{--blue:var(--route);--green:var(--ok);--amber:var(--caution);--red:var(--warn);--violet:var(--ink-2)}
+html,body{height:100%}
+.mute{color:var(--mute)}.ink2{color:var(--ink-2)}
 
-/* shell */
-.app{display:grid;grid-template-columns:224px 1fr;grid-template-rows:56px 1fr;height:100vh}
-.top{grid-column:1/-1;display:flex;align-items:center;gap:14px;padding:0 20px;border-bottom:1px solid var(--line);background:var(--bg)}
-.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:15px;letter-spacing:-.01em;width:184px}
+/* shell: green sign strip + green rail */
+.app{display:grid;grid-template-columns:232px 1fr;grid-template-rows:60px 1fr;height:100vh}
+.top{grid-column:1/-1;display:flex;align-items:center;gap:12px;padding:0 20px;background:var(--sign);color:#fff;position:relative}
+.top::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:#fff;opacity:.9}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:19px;letter-spacing:-.01em;width:192px;color:#fff}
 .brand svg{flex:none}
-.crumb{font-size:11px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--ink2)}
+.crumb{font-size:14px;font-weight:600;color:var(--sign-soft)}
 .sp{flex:1}
-.chip{display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 10px;border:1px solid var(--line2);border-radius:99px;font-size:12px;color:var(--ink2);white-space:nowrap}
-.dot{width:7px;height:7px;border-radius:50%;background:var(--mute)}
-.chip.ok .dot{background:var(--green);box-shadow:0 0 0 3px rgba(34,197,94,.15)}
-.chip.warn{color:var(--amber);border-color:#4a3510}.chip.warn .dot{background:var(--amber)}
-.chip.bad{color:var(--red);border-color:#5a1f1f}.chip.bad .dot{background:var(--red)}
-.side{border-right:1px solid var(--line);padding:14px 10px;display:flex;flex-direction:column;gap:2px;overflow:auto}
-.nav{display:flex;align-items:center;gap:10px;height:36px;padding:0 10px;border-radius:var(--rs);color:var(--ink2);text-decoration:none;font-weight:500;border:0;background:none;text-align:left;width:100%}
-.nav:hover{background:var(--card);color:var(--ink)}
-.nav.on{background:var(--card);color:var(--ink);box-shadow:inset 2px 0 0 var(--blue)}
-.nav svg{width:16px;height:16px;flex:none;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.nav .ct{margin-left:auto;font-size:11px;min-width:20px;height:18px;padding:0 6px;border-radius:99px;background:var(--line);color:var(--ink2);display:none;align-items:center;justify-content:center}
-.nav .ct.on{display:inline-flex}.nav .ct.red{background:var(--red);color:#fff}
-.side h6{margin:18px 10px 6px;font-size:10px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--mute)}
-.demo{display:flex;flex-direction:column;gap:4px}
-.demo button{height:32px;padding:0 10px;border-radius:var(--rs);border:1px solid var(--line);background:var(--card2);color:var(--ink2);text-align:left;font-size:12px}
-.demo button:hover:not(:disabled){border-color:var(--line2);color:var(--ink)}
-.demo button:disabled{opacity:.4;cursor:default}
-.demo button.pri{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:600}
-.side .note{margin:auto 6px 0;padding-top:16px;font-size:11px;color:var(--mute);line-height:1.5}
-main{overflow:auto;padding:20px;min-width:0}
-.view{display:none;gap:16px;flex-direction:column;min-height:100%}
+.chip{display:inline-flex;align-items:center;gap:7px;height:28px;padding:0 11px;border-radius:4px;background:rgb(255 255 255 / .12);font:700 12.5px/1 var(--sans);color:#fff;white-space:nowrap}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--sign-soft)}
+.chip.ok .dot{background:#7ee2a8}
+.chip.warn{background:var(--caution);color:#2a1d00}.chip.warn .dot{background:#2a1d00}
+.chip.bad{background:var(--warn)}.chip.bad .dot{background:#fff}
+.side{background:var(--sign-deep);color:#fff;padding:16px 12px;display:flex;flex-direction:column;gap:2px;overflow:auto}
+.nav{display:flex;align-items:center;gap:10px;height:40px;padding:0 12px;border-radius:var(--r);color:var(--sign-soft);border:0;background:none;text-align:left;width:100%;font:600 14.5px/1 var(--sans);cursor:pointer}
+.nav:hover{background:rgb(255 255 255 / .08);color:#fff}
+.nav.on{background:#fff;color:var(--sign-deep)}
+.nav svg{width:18px;height:18px;flex:none;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.nav .ct{margin-left:auto;font:700 11.5px/1 var(--mono);min-width:22px;height:20px;padding:0 6px;border-radius:4px;background:rgb(255 255 255 / .14);color:#fff;display:none;align-items:center;justify-content:center}
+.nav.on .ct{background:var(--sign);color:#fff}
+.nav .ct.on{display:inline-flex}.nav .ct.red,.nav.on .ct.red{background:var(--warn);color:#fff}
+.side h6{margin:22px 12px 8px;font:700 12px/1 var(--sans);color:var(--sign-soft)}
+.demo{display:flex;flex-direction:column;gap:6px}
+.demo button{min-height:36px;padding:8px 12px;border-radius:var(--r);border:1.5px solid rgb(255 255 255 / .22);background:transparent;color:#fff;text-align:left;font:600 13.5px/1.25 var(--sans);cursor:pointer;transition:background .2s var(--ease)}
+.demo button:hover:not(:disabled){background:rgb(255 255 255 / .08)}
+.demo button:disabled{opacity:.4;cursor:not-allowed}
+.demo button.pri{background:#fff;border-color:#fff;color:var(--sign-deep);font-weight:800}
+.demo button.pri:hover:not(:disabled){background:var(--sign-soft)}
+.side .note{margin:auto 4px 0;padding-top:18px;font-size:12.5px;color:var(--sign-soft);line-height:1.5}
+main{overflow:auto;padding:22px 24px;min-width:0}
+.view{display:none;gap:18px;flex-direction:column;min-height:100%}
 .view.on{display:flex}
-.vh{display:flex;align-items:baseline;gap:12px}
-.vh h2{margin:0;font-size:18px;font-weight:600;letter-spacing:-.01em}
+.vh{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
+.vh h2{margin:0;font-size:24px;font-weight:800;letter-spacing:-.015em}
 .vh p{margin:0;color:var(--mute)}
 
-/* cards */
-.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);min-width:0}
-.ch{display:flex;align-items:center;gap:8px;height:44px;padding:0 16px;border-bottom:1px solid var(--line)}
-.ch h3{margin:0;font-size:11px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--ink2)}
+/* work areas */
+.card{background:var(--plate);border:1px solid var(--rule);border-radius:var(--r-lg);min-width:0;box-shadow:var(--shadow)}
+.ch{display:flex;align-items:center;gap:10px;min-height:48px;padding:0 16px;border-bottom:1px solid var(--rule)}
+.ch h3{margin:0;font-size:15px;font-weight:800}
 .ch .sp{flex:1}
-.cb{padding:14px 16px}
-.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
-.kpi{padding:14px 16px;display:flex;flex-direction:column;gap:6px}
-.kpi .l{display:flex;align-items:center;gap:8px;color:var(--ink2);font-size:12px;font-weight:500}
-.kpi .l i{width:8px;height:8px;border-radius:2px}
-.kpi .v{font-size:30px;font-weight:600;letter-spacing:-.02em;line-height:1.1}
-.kpi .s{font-size:11px;color:var(--mute)}
-.kpi.alert{border-color:#5a1f1f;background:linear-gradient(0deg,rgba(239,68,68,.06),rgba(239,68,68,.06)),var(--card)}
-.kpi.alert .v{color:var(--red)}
-.grid-ov{display:grid;grid-template-columns:minmax(0,1.85fr) minmax(300px,1fr);gap:16px;min-height:440px;flex:1}
+.cb{padding:16px}
+/* KPI row = four overhead sign plates */
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.kpi{position:relative;background:var(--sign);color:#fff;border-radius:var(--r-lg);padding:16px 20px 18px;display:flex;flex-direction:column;gap:2px;min-height:112px;border:0;box-shadow:var(--shadow)}
+.kpi::before{content:"";position:absolute;inset:5px;border:2px solid rgb(255 255 255 / .92);border-radius:7px;pointer-events:none}
+.kpi .l{font-size:14.5px;font-weight:700;color:#fff;display:flex;align-items:center;gap:8px}
+.kpi .l i{display:none}
+.kpi .v{font:700 40px/1.05 var(--mono);letter-spacing:-.02em}
+.kpi .s{font-size:12.5px;color:var(--sign-soft)}
+.kpi.alert{background:#fff;color:var(--ink);box-shadow:inset 0 0 0 6px var(--warn),var(--shadow)}
+.kpi.alert::before{display:none}.kpi.alert .l{color:var(--ink)}.kpi.alert .v{color:var(--warn)}.kpi.alert .s{color:var(--ink-2)}
+.grid-ov{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(300px,1fr);gap:18px;min-height:460px;flex:1}
 .mapwrap{position:relative;overflow:hidden;display:flex;flex-direction:column}
-.mapwrap .map{flex:1;min-height:360px;background:#0d1218}
-.legend{position:absolute;left:12px;bottom:12px;z-index:500;background:rgba(11,15,20,.92);border:1px solid var(--line2);border-radius:var(--rs);padding:8px 10px;display:flex;flex-direction:column;gap:5px;font-size:11px;color:var(--ink2)}
+.mapwrap .map{flex:1;min-height:380px}
+.legend{position:absolute;left:12px;bottom:12px;z-index:500;background:#fff;border:1px solid var(--rule);border-radius:var(--r);padding:9px 11px;display:flex;flex-direction:column;gap:6px;font-size:12.5px;font-weight:600;color:var(--ink-2);box-shadow:var(--shadow)}
 .legend span{display:flex;align-items:center;gap:8px}
-.lg{width:10px;height:10px;border-radius:50%;border:2px solid #0B0F14;box-shadow:0 0 0 1px currentColor}
-.feed{display:flex;flex-direction:column;overflow:auto;max-height:520px}
-.fi{display:grid;grid-template-columns:64px 10px 1fr;gap:10px;padding:9px 16px;border-bottom:1px solid var(--line);align-items:start}
+.legend svg{width:16px;height:16px;flex:none}
+.feed{display:flex;flex-direction:column;overflow:auto;max-height:540px}
+.fi{display:grid;grid-template-columns:72px 12px 1fr;gap:10px;padding:10px 16px;border-bottom:1px solid var(--rule);align-items:start}
 .fi:last-child{border-bottom:0}
-.fi .t{font-size:11px;color:var(--mute);padding-top:1px}
-.fi .b{width:8px;height:8px;border-radius:50%;margin-top:5px}
-.fi .m{color:var(--ink)}.fi .m small{display:block;color:var(--mute);font-size:11px;margin-top:1px}
-.fi.new{animation:fin .5s ease-out}
-@keyframes fin{from{background:rgba(59,130,246,.10)}to{background:transparent}}
-.empty{padding:28px 16px;text-align:center;color:var(--mute);font-size:12px}
+.fi .t{font-size:12px;color:var(--mute);padding-top:2px}
+.fi .b{width:12px;height:12px;border-radius:3px;margin-top:4px}
+.fi .m{color:var(--ink)}.fi .m small{display:block;color:var(--mute);font-size:12.5px;margin-top:1px}
+.fi.new{animation:fin .9s var(--ease)}
+@keyframes fin{from{background:var(--route-soft)}to{background:transparent}}
+.empty{padding:30px 16px;text-align:center;color:var(--mute);font-size:13.5px}
 table{width:100%;border-collapse:collapse}
-th{font-size:10px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--mute);text-align:left;padding:10px 16px;border-bottom:1px solid var(--line)}
-td{padding:10px 16px;border-bottom:1px solid var(--line);color:var(--ink2)}
+th{font:700 12px/1 var(--sans);color:var(--mute);text-align:left;padding:12px 16px;border-bottom:1px solid var(--rule);background:#fafbf9}
+td{padding:11px 16px;border-bottom:1px solid var(--rule);color:var(--ink-2)}
 tr:last-child td{border-bottom:0}
-td b{color:var(--ink);font-weight:500}
-tbody tr{cursor:pointer}tbody tr:hover td{background:var(--card2)}
-.pill{display:inline-flex;align-items:center;gap:5px;height:20px;padding:0 8px;border-radius:99px;font-size:11px;font-weight:500;white-space:nowrap}
-.p-blue{background:rgba(59,130,246,.14);color:#93B9FB}.p-amber{background:rgba(245,158,11,.14);color:#FBBF4C}
-.p-red{background:rgba(239,68,68,.14);color:#F87171}.p-green{background:rgba(34,197,94,.14);color:#4ADE80}
-.p-violet{background:rgba(167,139,250,.14);color:#C4B5FD}.p-gray{background:var(--line);color:var(--ink2)}
-.bar{height:6px;border-radius:3px;background:var(--line);overflow:hidden;width:80px}.bar i{display:block;height:100%;border-radius:3px}
+td b{color:var(--ink);font-weight:700}
+tbody tr{cursor:pointer}tbody tr:hover td{background:#f6f8f5}
+.pill{display:inline-flex;align-items:center;gap:6px;height:22px;padding:0 8px;border-radius:4px;font:700 12px/1 var(--sans);white-space:nowrap}
+.p-blue{background:var(--route-soft);color:var(--route)}.p-amber{background:var(--caution-soft);color:var(--caution-ink)}
+.p-red{background:var(--warn-soft);color:var(--warn)}.p-green{background:var(--ok-soft);color:var(--ok)}
+.p-violet{background:#e9ebe7;color:var(--ink-2)}.p-gray{background:#e9ebe7;color:var(--ink-2)}
+.bar{height:6px;border-radius:3px;background:#e6e9e3;overflow:hidden;width:84px}.bar i{display:block;height:100%;border-radius:3px}
+.tg{min-height:32px;padding:0 11px;border-radius:var(--r);border:1.5px solid var(--rule-strong);background:#fff;color:var(--ink-2);font:700 12.5px/1 var(--sans);display:inline-flex;align-items:center;gap:7px;cursor:pointer}
+.tg:hover{border-color:var(--ink-2);color:var(--ink)}
+.tg.on{color:#fff;background:var(--sign);border-color:var(--sign)}
+.tg i{width:9px;height:9px;border-radius:2px}
 
-/* live map view */
-.livemap{position:relative;flex:1;min-height:560px;overflow:hidden;display:flex}
+/* live map */
+.livemap{position:relative;flex:1;min-height:580px;overflow:hidden;display:flex}
 .livemap .map{flex:1}
-.toolbar{position:absolute;top:12px;left:56px;right:12px;z-index:500;display:flex;gap:6px;flex-wrap:wrap}
-.tg{height:30px;padding:0 10px;border-radius:var(--rs);border:1px solid var(--line2);background:rgba(11,15,20,.92);color:var(--ink2);font-size:12px;display:inline-flex;align-items:center;gap:7px}
-.tg.on{color:var(--ink);border-color:var(--blue)}
-.tg i{width:8px;height:8px;border-radius:50%}
-.drawer{position:absolute;top:0;right:0;bottom:0;width:340px;max-width:100%;z-index:600;background:var(--card);border-left:1px solid var(--line2);transform:translateX(100%);transition:transform .18s ease;display:flex;flex-direction:column}
+.toolbar{position:absolute;top:12px;left:58px;right:12px;z-index:500;display:flex;gap:6px;flex-wrap:wrap}
+.drawer{position:absolute;top:0;right:0;bottom:0;width:350px;max-width:100%;z-index:600;background:#fff;border-left:1px solid var(--rule);transform:translateX(100%);transition:transform .35s var(--ease);display:flex;flex-direction:column;box-shadow:-12px 0 30px -18px rgb(24 32 28 / .35)}
 .drawer.on{transform:none}
-.drawer .ch button{border:0;background:none;color:var(--mute);font-size:18px;line-height:1;padding:4px}
-.kv{display:grid;grid-template-columns:120px 1fr;gap:0;font-size:13px}
-.kv div{padding:8px 0;border-bottom:1px solid var(--line)}
+.drawer .ch button{border:0;background:none;color:var(--mute);font-size:22px;line-height:1;padding:4px 6px;cursor:pointer;border-radius:4px}
+.kv{display:grid;grid-template-columns:124px 1fr;font-size:14px}
+.kv div{padding:9px 0;border-bottom:1px solid var(--rule)}
 .kv div:nth-child(odd){color:var(--mute)}
-.dtitle{font-size:17px;font-weight:600;margin:2px 0 10px;display:flex;align-items:center;gap:10px}
-.confbar{margin-top:14px}
+.dtitle{font-size:20px;font-weight:800;margin:2px 0 12px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.confbar{margin-top:16px}
 .confbar .bar{width:100%;height:8px}
-.hint{font-size:11px;color:var(--mute);margin-top:10px;line-height:1.5}
+.hint{font-size:12.5px;color:var(--mute);margin-top:12px;line-height:1.5}
 
 /* drivers */
-.drivers{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:16px}
+.drivers{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:18px}
 .dc .top2{display:flex;gap:16px;align-items:center;padding:16px}
 .ring{position:relative;width:92px;height:92px;flex:none}
 .ring svg{transform:rotate(-90deg)}
 .ring .rv{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
-.ring .rv b{font-size:24px;font-weight:600;letter-spacing:-.02em;line-height:1}
-.ring .rv span{font-size:10px;color:var(--mute);margin-top:2px}
-.dc h4{margin:0 0 4px;font-size:15px;font-weight:600}
-.counts{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--line)}
-.counts div{display:flex;justify-content:space-between;padding:8px 16px;border-bottom:1px solid var(--line);color:var(--ink2)}
-.counts div:nth-child(odd){border-right:1px solid var(--line)}
-.tl{padding:10px 16px 14px;display:flex;flex-direction:column;gap:0}
-.tl .e{display:grid;grid-template-columns:62px 1fr auto;gap:10px;padding:7px 0;border-bottom:1px dashed var(--line);align-items:center}
+.ring .rv b{font:700 26px/1 var(--mono)}
+.ring .rv span{font-size:11px;color:var(--mute);margin-top:3px}
+.dc h4{margin:0 0 2px;font-size:17px;font-weight:800}
+.counts{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--rule)}
+.counts div{display:flex;justify-content:space-between;padding:9px 16px;border-bottom:1px solid var(--rule);color:var(--ink-2)}
+.counts div:nth-child(odd){border-right:1px solid var(--rule)}
+.tl{padding:10px 16px 14px}
+.tl .e{display:grid;grid-template-columns:78px 1fr auto;gap:10px;padding:8px 0;border-bottom:1px dashed var(--rule);align-items:center}
 .tl .e:last-child{border-bottom:0}
-.ded{font-weight:600}.ded.neg{color:var(--red)}.ded.zero{color:var(--green)}
-.ctx{background:rgba(34,197,94,.06);border-radius:6px;margin:0 -8px;padding:7px 8px!important;border-bottom:0!important}
+.ded{font-weight:700}.ded.neg{color:var(--warn)}.ded.zero{color:var(--ok)}
+.ctx{background:var(--ok-soft);border-radius:6px;margin:2px -8px;padding:8px!important;border-bottom:0!important}
 .callout{display:flex;gap:14px;align-items:stretch}
-.callout .c{flex:1;padding:12px 14px;border-radius:var(--rs);border:1px solid var(--line)}
-.callout .c b{display:block;font-size:13px;margin-bottom:2px}
-.callout .c .d{font-size:22px;font-weight:600;margin-top:4px}
+.callout .c{flex:1;padding:16px 18px;border-radius:var(--r-lg);border:1.5px solid var(--rule);background:#fff}
+.callout .c b{display:block;font-size:15px;margin:8px 0 2px}
+.callout .c .d{font:700 30px/1.1 var(--mono);margin-top:6px}
+.callout .c.ok{border-color:var(--ok);background:var(--ok-soft)}
 
-/* crash */
-.sosHero{border:1px solid var(--red);background:linear-gradient(0deg,rgba(239,68,68,.08),rgba(239,68,68,.08)),var(--card);display:grid;grid-template-columns:auto 1fr auto;gap:24px;align-items:center;padding:22px 24px}
-.sosHero.raised{border-color:#7a2a2a}
-.sosHero.cancelled{border-color:var(--line2);background:var(--card)}
-.sosHero .tag{font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--red);display:flex;align-items:center;gap:8px}
-.sosHero.cancelled .tag{color:var(--green)}
-.sosHero .tag .dot{background:var(--red);animation:blink 1s steps(2) infinite}
-.sosHero.cancelled .tag .dot{background:var(--green);animation:none}
-@keyframes blink{50%{opacity:.2}}
-.sosHero h2{margin:6px 0 12px;font-size:26px;font-weight:700;letter-spacing:-.02em}
-.sosGrid{display:grid;grid-template-columns:repeat(4,auto);gap:4px 28px}
-.sosGrid span{font-size:11px;color:var(--mute);text-transform:uppercase;letter-spacing:.08em}
-.sosGrid b{font-size:15px;font-weight:600}
-.cd{position:relative;width:120px;height:120px}
+/* crash & SOS: a red-bordered warning plate */
+.sosHero{background:#fff;box-shadow:inset 0 0 0 8px var(--warn),var(--shadow);border:0;display:grid;grid-template-columns:auto 1fr auto;gap:28px;align-items:center;padding:28px 32px}
+.sosHero.raised{box-shadow:inset 0 0 0 8px #8f1023,var(--shadow)}
+.sosHero.cancelled{box-shadow:inset 0 0 0 8px var(--ok),var(--shadow)}
+.sosHero .tag{height:auto;padding:0;background:none;font:800 13px/1 var(--sans);color:var(--warn);display:flex;align-items:center;gap:8px}
+.sosHero.cancelled .tag{color:var(--ok)}
+.sosHero .tag .dot{width:10px;height:10px;background:var(--warn);animation:blink 1s steps(2) infinite}
+.sosHero.cancelled .tag .dot{background:var(--ok);animation:none}
+@keyframes blink{50%{opacity:.25}}
+.sosHero h2{margin:8px 0 14px;font-size:34px;font-weight:900;letter-spacing:-.02em;text-transform:uppercase}
+.sosGrid{display:grid;grid-template-columns:repeat(4,auto);gap:4px 30px}
+.sosGrid span{font-size:12.5px;font-weight:700;color:var(--mute)}
+.sosGrid b{font:700 16px/1.3 var(--mono)}
+.cd{position:relative;width:124px;height:124px}
 .cd svg{transform:rotate(-90deg)}
 .cd .rv{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
-.cd .rv b{font-size:36px;font-weight:600;line-height:1}
-.cd .rv span{font-size:10px;color:var(--ink2);letter-spacing:.1em;text-transform:uppercase;margin-top:4px}
-.acts{display:flex;flex-direction:column;gap:8px;min-width:190px}
-.btn{height:38px;padding:0 14px;border-radius:var(--rs);border:1px solid var(--line2);background:var(--card2);color:var(--ink);font-weight:600;font-size:13px}
-.btn:hover:not(:disabled){border-color:var(--ink2)}
-.btn:disabled{opacity:.4;cursor:default}
-.btn.g{background:var(--green);border-color:var(--green);color:#052e15}
+.cd .rv b{font:700 42px/1 var(--mono)}
+.cd .rv span{font-size:12px;font-weight:700;color:var(--ink-2);margin-top:4px}
+.acts{display:flex;flex-direction:column;gap:8px;min-width:200px}
+.acts .btn{min-height:42px}
+.btn.g{background:var(--ok);border-color:var(--ok);color:#fff}
 .sosNone{display:flex;align-items:center;gap:16px;padding:22px 24px}
-.sosNone .ok{width:40px;height:40px;border-radius:50%;background:rgba(34,197,94,.12);display:flex;align-items:center;justify-content:center;color:var(--green)}
-.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
-.minimap{height:280px}
+.sosNone .ok{width:42px;height:42px;border-radius:8px;background:var(--ok-soft);display:flex;align-items:center;justify-content:center;color:var(--ok)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.minimap{height:300px}
+.spark{width:100%;height:150px;display:block}
 
-/* telemetry */
-.spark{width:100%;height:140px;display:block}
-
-/* map markers */
-.leaflet-container{font:inherit;background:#0d1218}
-.leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.82) contrast(.92) saturate(.25)}
-.leaflet-popup-content-wrapper,.leaflet-popup-tip{background:var(--card);color:var(--ink);border:1px solid var(--line2)}
-.leaflet-control-attribution{background:rgba(11,15,20,.7)!important;color:var(--mute)!important}
-.leaflet-control-attribution a{color:var(--ink2)!important}
-.leaflet-bar a{background:var(--card)!important;color:var(--ink)!important;border-color:var(--line2)!important}
-.mk-v{width:16px;height:16px;border-radius:50%;background:var(--blue);border:2.5px solid #fff;box-shadow:0 0 0 5px rgba(59,130,246,.25)}
-.mk-v.sel{box-shadow:0 0 0 7px rgba(59,130,246,.4)}
-.mk-h{width:14px;height:14px;border-radius:50%;border:2.5px solid #0B0F14;box-shadow:0 0 0 1.5px currentColor}
-.mk-h.c{background:var(--amber);color:var(--amber)}
-.mk-h.f{background:var(--red);color:var(--red);width:18px;height:18px}
-.mk-h.bs{background:var(--violet);color:var(--violet);border-radius:3px;transform:rotate(45deg)}
-.mk-sos{width:26px;height:26px;border-radius:50%;background:var(--red);border:3px solid #fff;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:13px;animation:sosp 1.2s infinite}
-@keyframes sosp{0%{box-shadow:0 0 0 0 rgba(239,68,68,.6)}100%{box-shadow:0 0 0 16px rgba(239,68,68,0)}}
-.vlabel{background:var(--card)!important;border:1px solid var(--line2)!important;color:var(--ink)!important;font-family:var(--mono);font-size:11px;box-shadow:none!important;padding:2px 6px!important}
+/* map furniture */
+.leaflet-container{font:inherit;background:#e8ebe5}
+.leaflet-tile-pane{filter:grayscale(.9) contrast(.92) brightness(1.04)}
+.leaflet-popup-content-wrapper,.leaflet-popup-tip{background:#fff;color:var(--ink)}
+.leaflet-bar a{color:var(--ink)!important}
+.mk-v{width:18px;height:18px;border-radius:50%;background:var(--route);border:3px solid #fff;box-shadow:0 0 0 1.5px var(--route),0 4px 10px -2px rgb(11 92 173 / .5)}
+.mk-h svg{display:block;filter:drop-shadow(0 2px 3px rgb(24 32 28 / .35))}
+.mk-sos svg{display:block;animation:sosp 1.4s var(--ease) infinite}
+@keyframes sosp{0%{filter:drop-shadow(0 0 0 rgb(200 16 46 / .7))}100%{filter:drop-shadow(0 0 14px rgb(200 16 46 / 0))}}
+.vlabel{background:var(--sign)!important;border:0!important;color:#fff!important;font:700 12px/1 var(--mono);box-shadow:var(--shadow)!important;padding:5px 7px!important;border-radius:4px!important}
 .vlabel:before{display:none}
 
-/* responsive */
 @media(max-width:1100px){.grid-ov{grid-template-columns:1fr}.kpis{grid-template-columns:repeat(2,1fr)}.sosHero{grid-template-columns:1fr}.grid2{grid-template-columns:1fr}}
 @media(max-width:760px){
   .app{grid-template-columns:1fr;grid-template-rows:auto auto 1fr;height:auto;min-height:100vh}
-  .top{flex-wrap:wrap;height:auto;padding:10px 16px;gap:8px}.brand{width:auto}.crumb{display:none}
-  .side{flex-direction:row;overflow-x:auto;border-right:0;border-bottom:1px solid var(--line);padding:8px 16px}
+  .top{flex-wrap:wrap;height:auto;padding:12px 16px;gap:8px}.brand{width:auto}.crumb{display:none}
+  .side{flex-direction:row;overflow-x:auto;padding:8px 16px}
   .side h6,.side .note,.demo{display:none}.nav{width:auto;white-space:nowrap}
   main{padding:16px}.drivers{grid-template-columns:1fr}.sosGrid{grid-template-columns:repeat(2,auto)}
-  .drawer{width:100%}
+  .kpi .v{font-size:32px}.drawer{width:100%}.callout{flex-direction:column}
 }
 </style></head><body>
 <div class="app">
   <header class="top">
     <div class="brand">
-      <svg width="24" height="24" viewBox="0 0 24 24"><rect width="24" height="24" rx="6" fill="#3B82F6"/><path d="M7 18 10.5 6M17 18 13.5 6" stroke="#fff" stroke-width="2" stroke-linecap="round"/><path d="M12 8v1.5M12 12v1.5M12 16v1.5" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/></svg>
+      <svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><rect x="1" y="1" width="26" height="26" rx="5" fill="#fff"/><rect x="3.5" y="3.5" width="21" height="21" rx="3" fill="#00664f"/><path d="M9 21 12.2 7M19 21 15.8 7" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/><path d="M14 9v2M14 13.5v2M14 18v2" stroke="#f2a900" stroke-width="2" stroke-linecap="round"/></svg>
       RoadSense
     </div>
     <span class="crumb">Live Monitoring</span>
@@ -203,7 +191,7 @@ tbody tr{cursor:pointer}tbody tr:hover td{background:var(--card2)}
     <span id="mode" class="chip"><span class="dot"></span><span>Waiting for data</span></span>
     <span id="bus" class="chip"><span class="dot"></span><span>Bus</span></span>
     <span id="live" class="chip"><span class="dot"></span><span>Connecting</span></span>
-    <span class="chip mute">Updated <span id="upd" class="num" style="margin-left:4px">—</span></span>
+    <span class="chip">Updated <span id="upd" class="num" style="margin-left:4px">—</span></span>
   </header>
 
   <nav class="side">
@@ -215,7 +203,7 @@ tbody tr{cursor:pointer}tbody tr:hover td{background:var(--card2)}
     <button class="nav" data-v="telemetry"><svg viewBox="0 0 24 24"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg>Telemetry</button>
     <h6>Simulated scenarios</h6>
     <div class="demo">
-      <button class="pri" data-s="hazards" title="4 synthetic trips over the same road">▶ Run simulated trips</button>
+      <button class="pri" data-s="hazards" title="4 synthetic trips over the same road">Run simulated trips</button>
       <button data-s="crash" title="Synthetic in-vehicle impact then stillness">Simulated vehicle impact</button>
       <button data-s="cushion" title="The demo trigger: phone dropped while stopped. Not a real crash.">Phone drop (stopped)</button>
       <button data-s="vehicle_drop" title="Phone dropped in a moving vehicle: no alert expected">Drop while driving</button>
@@ -228,16 +216,16 @@ tbody tr{cursor:pointer}tbody tr:hover td{background:var(--card2)}
     <!-- OVERVIEW -->
     <section class="view on" id="v-overview">
       <div class="kpis">
-        <div class="card kpi"><div class="l"><i style="background:var(--blue)"></i>Active vehicles</div><div class="v num" id="kV">00</div><div class="s" id="kVs">No vehicles streaming</div></div>
-        <div class="card kpi"><div class="l"><i style="background:var(--amber)"></i>Road hazards</div><div class="v num" id="kH">00</div><div class="s" id="kHs">Candidates + confirmed</div></div>
-        <div class="card kpi"><div class="l"><i style="background:var(--red)"></i>Confirmed hazards</div><div class="v num" id="kC">00</div><div class="s">3+ hits from 2+ trips</div></div>
-        <div class="card kpi" id="kAc"><div class="l"><i style="background:var(--red)"></i>Active alerts</div><div class="v num" id="kA">00</div><div class="s" id="kAs">No crash alerts</div></div>
+        <div class="kpi"><div class="l"><i style="background:var(--blue)"></i>Active vehicles</div><div class="v num" id="kV">00</div><div class="s" id="kVs">No vehicles streaming</div></div>
+        <div class="kpi"><div class="l"><i style="background:var(--amber)"></i>Road hazards</div><div class="v num" id="kH">00</div><div class="s" id="kHs">Candidates + confirmed</div></div>
+        <div class="kpi"><div class="l"><i style="background:var(--red)"></i>Confirmed hazards</div><div class="v num" id="kC">00</div><div class="s">3+ hits from 2+ trips</div></div>
+        <div class="kpi" id="kAc"><div class="l"><i style="background:var(--red)"></i>Active alerts</div><div class="v num" id="kA">00</div><div class="s" id="kAs">No crash alerts</div></div>
       </div>
       <div class="grid-ov">
         <div class="card mapwrap">
           <div class="ch"><h3>Live map</h3><span class="sp"></span><button class="tg" data-goto="map">Open full map →</button></div>
           <div class="map" id="mapO"></div>
-          <div class="legend"><span><i class="lg" style="background:var(--blue);color:var(--blue)"></i>Vehicle</span><span><i class="lg" style="background:var(--amber);color:var(--amber)"></i>Candidate hazard</span><span><i class="lg" style="background:var(--red);color:var(--red)"></i>Confirmed hazard</span><span><i class="lg" style="background:var(--red);color:#fff"></i>Crash alert</span></div>
+          <div class="legend"><span><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.5" fill="#0b5cad" stroke="#fff" stroke-width="2"/></svg>Vehicle</span><span><svg viewBox="0 0 16 16"><path d="M8 1.6 15 14.2H1z" fill="#f2a900" stroke="#c8102e" stroke-width="1.8" stroke-linejoin="round"/></svg>Candidate hazard</span><span><svg viewBox="0 0 16 16"><path d="M8 1.6 15 14.2H1z" fill="#fff" stroke="#c8102e" stroke-width="1.8" stroke-linejoin="round"/></svg>Confirmed hazard</span><span><svg viewBox="0 0 16 16"><path d="M5.2 1h5.6L15 5.2v5.6L10.8 15H5.2L1 10.8V5.2z" fill="#c8102e"/></svg>Crash alert</span></div>
         </div>
         <div class="card" style="display:flex;flex-direction:column">
           <div class="ch"><h3>Live activity</h3><span class="sp"></span><span class="mute num" id="feedN">0 events</span></div>
@@ -264,7 +252,7 @@ tbody tr{cursor:pointer}tbody tr:hover td{background:var(--card2)}
           <button class="tg on" data-f="candidate"><i style="background:var(--amber)"></i>Candidate</button>
           <button class="tg on" data-f="confirmed"><i style="background:var(--red)"></i>Confirmed</button>
         </div>
-        <div class="legend"><span><i class="lg" style="background:var(--blue);color:var(--blue)"></i>Vehicle</span><span><i class="lg" style="background:var(--amber);color:var(--amber)"></i>Candidate (needs more trips)</span><span><i class="lg" style="background:var(--red);color:var(--red)"></i>Confirmed (3+ hits, 2+ trips)</span><span><i class="lg" style="background:var(--violet);color:var(--violet);border-radius:2px"></i>Repeat-braking spot</span><span><i class="lg" style="background:var(--red);color:#fff"></i>Crash alert</span></div>
+        <div class="legend"><span><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.5" fill="#0b5cad" stroke="#fff" stroke-width="2"/></svg>Vehicle</span><span><svg viewBox="0 0 16 16"><path d="M8 1.6 15 14.2H1z" fill="#f2a900" stroke="#c8102e" stroke-width="1.8" stroke-linejoin="round"/></svg>Candidate (needs more trips)</span><span><svg viewBox="0 0 16 16"><path d="M8 1.6 15 14.2H1z" fill="#fff" stroke="#c8102e" stroke-width="1.8" stroke-linejoin="round"/></svg>Confirmed (3+ hits, 2+ trips)</span><span><svg viewBox="0 0 16 16"><path d="M8 1.6 15 14.2H1z" fill="#fdf3d6" stroke="#3c4741" stroke-width="1.8" stroke-dasharray="2.4 1.6"/></svg>Repeat-braking spot</span><span><svg viewBox="0 0 16 16"><path d="M5.2 1h5.6L15 5.2v5.6L10.8 15H5.2L1 10.8V5.2z" fill="#c8102e"/></svg>Crash alert</span></div>
         <aside class="drawer" id="drawer"><div class="ch"><h3 id="dK">Details</h3><span class="sp"></span><button id="dX" aria-label="Close">×</button></div><div class="cb" id="dB"></div></aside>
       </div>
     </section>
@@ -273,10 +261,10 @@ tbody tr{cursor:pointer}tbody tr:hover td{background:var(--card2)}
     <section class="view" id="v-hazards">
       <div class="vh"><h2>Road hazards</h2><p>A hazard is a candidate until 3+ hits from 2+ distinct trips agree.</p></div>
       <div class="kpis">
-        <div class="card kpi"><div class="l"><i style="background:var(--amber)"></i>Candidates</div><div class="v num" id="hC">0</div></div>
-        <div class="card kpi"><div class="l"><i style="background:var(--red)"></i>Confirmed</div><div class="v num" id="hF">0</div></div>
-        <div class="card kpi"><div class="l"><i style="background:var(--violet)"></i>Repeat-braking spots</div><div class="v num" id="hB">0</div></div>
-        <div class="card kpi"><div class="l"><i style="background:var(--ink2)"></i>Total reports</div><div class="v num" id="hR">0</div></div>
+        <div class="kpi"><div class="l"><i style="background:var(--amber)"></i>Candidates</div><div class="v num" id="hC">0</div></div>
+        <div class="kpi"><div class="l"><i style="background:var(--red)"></i>Confirmed</div><div class="v num" id="hF">0</div></div>
+        <div class="kpi"><div class="l"><i style="background:var(--violet)"></i>Repeat-braking spots</div><div class="v num" id="hB">0</div></div>
+        <div class="kpi"><div class="l"><i style="background:var(--ink2)"></i>Total reports</div><div class="v num" id="hR">0</div></div>
       </div>
       <div class="card"><div class="ch"><h3>All hazards</h3></div><div id="hzT"><div class="empty">None detected yet</div></div></div>
     </section>
@@ -284,11 +272,11 @@ tbody tr{cursor:pointer}tbody tr:hover td{background:var(--card2)}
     <!-- DRIVERS -->
     <section class="view" id="v-drivers">
       <div class="vh"><h2>Driver safety</h2><p>Every trip starts at 100. Deductions are fixed per event.</p></div>
-      <div class="card"><div class="cb callout">
+      <div class="callout">
         <div class="c"><span class="pill p-red">Penalised</span><b style="margin-top:8px">Harsh braking</b><span class="mute">Sudden stop with no known hazard ahead</span><div class="d num" style="color:var(--red)">−5</div></div>
-        <div class="c" style="border-color:#1d4a2e;background:rgba(34,197,94,.05)"><span class="pill p-green">Context-aware</span><b style="margin-top:8px">Braked for confirmed pothole</b><span class="mute">Hard brake within 40 m before a confirmed hazard</span><div class="d num" style="color:var(--green)">0</div></div>
-      </div></div>
-      <div class="drivers" id="drv"><div class="card empty">No trips scored yet</div></div>
+        <div class="c ok"><span class="pill p-green">Context-aware</span><b style="margin-top:8px">Braked for confirmed pothole</b><span class="mute">Hard brake within 40 m before a confirmed hazard</span><div class="d num" style="color:var(--green)">0</div></div>
+      </div>
+      <div class="drivers" id="drv"><div class="empty">No trips scored yet</div></div>
     </section>
 
     <!-- SOS -->
@@ -306,10 +294,10 @@ tbody tr{cursor:pointer}tbody tr:hover td{background:var(--card2)}
     <section class="view" id="v-telemetry">
       <div class="vh"><h2>Telemetry</h2><p>Pipeline health: last sensor reading in a batch to this screen.</p></div>
       <div class="kpis">
-        <div class="card kpi"><div class="l">Median latency</div><div class="v num"><span id="tP50">—</span><span class="mute" style="font-size:14px"> ms</span></div></div>
-        <div class="card kpi"><div class="l">95th percentile</div><div class="v num"><span id="tP95">—</span><span class="mute" style="font-size:14px"> ms</span></div></div>
-        <div class="card kpi"><div class="l">Messages received</div><div class="v num" id="tN">0</div></div>
-        <div class="card kpi"><div class="l">Bus</div><div class="v" id="tBus" style="font-size:20px">—</div></div>
+        <div class="kpi"><div class="l">Median latency</div><div class="v num"><span id="tP50">—</span><span style="font-size:14px;color:var(--sign-soft)"> ms</span></div></div>
+        <div class="kpi"><div class="l">95th percentile</div><div class="v num"><span id="tP95">—</span><span style="font-size:14px;color:var(--sign-soft)"> ms</span></div></div>
+        <div class="kpi"><div class="l">Messages received</div><div class="v num" id="tN">0</div></div>
+        <div class="kpi"><div class="l">Bus</div><div class="v" id="tBus" style="font-size:20px">—</div></div>
       </div>
       <div class="card"><div class="ch"><h3>Latency per message (ms)</h3><span class="sp"></span><span class="mute">last 120</span></div><div class="cb"><svg class="spark" id="spark" preserveAspectRatio="none"></svg></div></div>
       <div class="card"><div class="ch"><h3>Messages by topic</h3></div><div id="topics"></div></div>
@@ -339,10 +327,10 @@ const maps={O:mkMap('mapO'),L:mkMap('mapL'),S:mkMap('mapS',16)};
 const layers={};for(const k in maps)layers[k]={veh:{},trail:{},hz:{},sos:{}};
 let fitted=false;
 
-const vIcon=()=>L.divIcon({className:'',html:'<div class="mk-v"></div>',iconSize:[16,16]});
+const vIcon=()=>L.divIcon({className:'',html:'<div class="mk-v"></div>',iconSize:[18,18]});
 const hCls=h=>h.type==='brake_spot'?'bs':h.status==='confirmed'?'f':'c';
-const hIcon=h=>{const c=hCls(h),s=c==='f'?18:14;return L.divIcon({className:'',html:`<div class="mk-h ${c}"></div>`,iconSize:[s,s]})};
-const sIcon=()=>L.divIcon({className:'',html:'<div class="mk-sos">!</div>',iconSize:[26,26]});
+const hIcon=h=>{const c=hCls(h),s=c==='f'?30:24;const fill=c==='f'?'#fff':c==='bs'?'#fdf3d6':'#f2a900',st=c==='bs'?'#3c4741':'#c8102e',dash=c==='bs'?' stroke-dasharray="3 2"':'';const glyph=c==='bs'?'':'<path d="M12 9.2v5" stroke="#18201c" stroke-width="2.2" stroke-linecap="round"/><circle cx="12" cy="17.4" r="1.3" fill="#18201c"/>';return L.divIcon({className:'',html:`<div class="mk-h"><svg width="${s}" height="${s}" viewBox="0 0 24 24"><path d="M12 2.2 22.6 20.8H1.4z" fill="${fill}" stroke="${st}" stroke-width="2.6" stroke-linejoin="round"${dash}/>${glyph}</svg></div>`,iconSize:[s,s],iconAnchor:[s/2,s*0.62]})};
+const sIcon=()=>L.divIcon({className:'',html:'<div class="mk-sos"><svg width="34" height="34" viewBox="0 0 34 34"><path d="M11 1h12l10 10v12L23 33H11L1 23V11z" fill="#c8102e" stroke="#fff" stroke-width="2"/><text x="17" y="21" text-anchor="middle" font-family="Overpass,sans-serif" font-weight="800" font-size="10" fill="#fff">SOS</text></svg></div>',iconSize:[34,34]});
 
 function hzVisible(h){const f=S.filt;return f[h.type]!==0&&(h.type==='brake_spot'||f[h.status]!==0)}
 function syncVeh(v){
@@ -352,9 +340,9 @@ function syncVeh(v){
       if(!mk){mk=L_.veh[v.device_id]=L.marker(p,{icon:vIcon(),zIndexOffset:1000}).addTo(m)
         .bindTooltip('',{permanent:k==='L',direction:'right',offset:[10,0],className:'vlabel'});
         mk.on('click',()=>{go('map');showVeh(v.device_id)})}
-      mk.setLatLng(p);mk.setTooltipContent(`${E(v.device_id)} · ${Math.round(v.speed_kmh)} km/h`);
+      mk.setLatLng(p);mk.setTooltipContent(`${E(v.device_id)} &middot; ${Math.round(v.speed_kmh)} km/h`);
       const tr=S.trips[v.trip_id];let pl=L_.trail[v.trip_id];
-      if(!pl)pl=L_.trail[v.trip_id]=L.polyline([],{color:'#3B82F6',weight:3,opacity:.55}).addTo(m);
+      if(!pl)pl=L_.trail[v.trip_id]=L.polyline([],{color:'#0b5cad',weight:4,opacity:.6}).addTo(m);
       if(tr)pl.setLatLngs(tr.path);
       const showV=k==='O'||S.filt.vehicles,showT=k==='O'||S.filt.trails;
       showV?mk.addTo(m):mk.remove();showT?pl.addTo(m):pl.remove();
@@ -403,18 +391,18 @@ function renderFeed(isNew){const el=$('feed');$('feedN').textContent=S.feed.leng
 /* ---------- trips & scores ---------- */
 const hav=(a,b)=>{const R=6371e3,r=Math.PI/180,dl=(b[0]-a[0])*r,dn=(b[1]-a[1])*r;const x=Math.sin(dl/2)**2+Math.cos(a[0]*r)*Math.cos(b[0]*r)*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(x))};
 function trip(id,dev){return S.trips[id]||(S.trips[id]={trip_id:id,device_id:dev,score:100,events:[],path:[],dist:0,start:Date.now()})}
-const scCol=s=>s>=90?'var(--green)':s>=75?'var(--amber)':'var(--red)';
+const scCol=s=>s>=90?'var(--green)':s>=75?'var(--caution-ink)':'var(--red)';
 function ring(score,size=92,w=8){const r=(size-w)/2,c=2*Math.PI*r,o=c*(1-score/100);
-  return `<div class="ring" style="width:${size}px;height:${size}px"><svg width="${size}" height="${size}"><circle cx="${size/2}" cy="${size/2}" r="${r}" stroke="#1F2733" stroke-width="${w}" fill="none"/><circle cx="${size/2}" cy="${size/2}" r="${r}" stroke="${scCol(score)}" stroke-width="${w}" fill="none" stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${o}" style="transition:stroke-dashoffset .6s"/></svg><div class="rv"><b class="num">${score}</b><span>/ 100</span></div></div>`}
+  return `<div class="ring" style="width:${size}px;height:${size}px"><svg width="${size}" height="${size}"><circle cx="${size/2}" cy="${size/2}" r="${r}" stroke="#e6e9e3" stroke-width="${w}" fill="none"/><circle cx="${size/2}" cy="${size/2}" r="${r}" stroke="${scCol(score)}" stroke-width="${w}" fill="none" stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${o}" style="transition:stroke-dashoffset .6s"/></svg><div class="rv"><b class="num">${score}</b><span>/ 100</span></div></div>`}
 function counts(t){const c={harsh_brake:0,sharp_corner:0,harsh_acceleration:0,speeding:0,ctx:0};t.events.forEach(e=>{if(e.tag)c.ctx++;else if(e.event in c)c[e.event]++});return c}
 function renderTrips(){const a=Object.values(S.trips).sort((x,y)=>y.start-x.start);
   $('ctD').textContent=a.length;$('ctD').classList.toggle('on',a.length>0);
-  if(!a.length){$('trips').innerHTML='<div class="empty">No trips yet</div>';$('drv').innerHTML='<div class="card empty">No trips scored yet</div>';return}
+  if(!a.length){$('trips').innerHTML='<div class="empty">No trips yet</div>';$('drv').innerHTML='<div class="empty">No trips scored yet</div>';return}
   $('trips').innerHTML=`<table><thead><tr><th>Vehicle</th><th>Trip</th><th>Score</th><th>Distance</th><th>Events</th><th>Status</th></tr></thead><tbody>${a.map(t=>{const v=S.veh[t.device_id];const live=v&&v.trip_id===t.trip_id&&Date.now()-v.seen<5000;const pen=t.events.filter(e=>e.deduction>0).length;
     return `<tr data-dev="${E(t.device_id)}"><td><b>${E(t.device_id)}</b></td><td class="num">${E(t.trip_id)}</td><td><span style="display:inline-flex;align-items:center;gap:10px"><b class="num" style="color:${scCol(t.score)}">${t.score}</b><span class="bar"><i style="width:${t.score}%;background:${scCol(t.score)}"></i></span></span></td><td class="num">${(t.dist/1000).toFixed(2)} km</td><td class="num">${pen}${t.events.length>pen?` <span class="mute">+${t.events.length-pen} context</span>`:''}</td><td>${live?'<span class="pill p-blue">● Live</span>':'<span class="pill p-gray">Ended</span>'}</td></tr>`}).join('')}</tbody></table>`;
   $('trips').querySelectorAll('tr[data-dev]').forEach(r=>r.onclick=()=>{go('map');showVeh(r.dataset.dev)});
   $('drv').innerHTML=a.map(t=>{const c=counts(t);const ev=t.events.slice().reverse();
-    return `<div class="card dc"><div class="top2">${ring(t.score)}<div><h4>${E(t.device_id)}</h4><div class="mute num">${E(t.trip_id)}</div><div class="mute num" style="margin-top:6px">${(t.dist/1000).toFixed(2)} km · ${t.events.length} events</div></div></div>
+    return `<div class="card dc"><div class="top2">${ring(t.score)}<div><h4>${E(t.device_id)}</h4><div class="mute num">${E(t.trip_id)}</div><div class="mute num" style="margin-top:6px">${(t.dist/1000).toFixed(2)} km &middot; ${t.events.length} events</div></div></div>
      <div class="counts"><div>Harsh braking<b class="num">${c.harsh_brake}</b></div><div>Sharp cornering<b class="num">${c.sharp_corner}</b></div><div>Harsh acceleration<b class="num">${c.harsh_acceleration}</b></div><div>Speeding<b class="num">${c.speeding}</b></div></div>
      <div class="tl">${ev.length?ev.slice(0,8).map(e=>`<div class="e${e.tag?' ctx':''}"><span class="num mute">${hms(e.t)}</span><span>${e.tag?'Braked for confirmed hazard':E(nice(e.event))}${e.tag?'<small class="mute" style="display:block;font-size:11px">No penalty — road condition, not driver</small>':''}</span><span class="ded num ${e.deduction?'neg':'zero'}">${e.deduction?'−'+e.deduction:'0'} pts</span></div>`).join(''):'<div class="mute" style="padding:6px 0">Clean trip so far</div>'}</div></div>`}).join('')}
 
@@ -440,12 +428,12 @@ function renderSos(){const all=Object.values(S.alerts),act=all.filter(a=>a.statu
   const kind=a.kind==='in_vehicle_impact'?'Impact while moving':'Impact at standstill (a phone drop looks the same)';
   const R=52,C=2*Math.PI*R;
   h.className='card sosHero'+(canc?' cancelled':pend?'':' raised');
-  h.innerHTML=`<div class="cd"><svg width="120" height="120"><circle cx="60" cy="60" r="${R}" stroke="#2a1a1a" stroke-width="8" fill="none"/><circle id="cdArc" cx="60" cy="60" r="${R}" stroke="${canc?'var(--green)':'var(--red)'}" stroke-width="8" fill="none" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${pend?C*(1-left/10):0}"/></svg><div class="rv"><b class="num" id="cdN">${pend?Math.ceil(left):canc?'✓':'0'}</b><span>${pend?'to cancel':canc?'cancelled':'window over'}</span></div></div>
+  h.innerHTML=`<div class="cd"><svg width="120" height="120"><circle cx="60" cy="60" r="${R}" stroke="#fbe7ea" stroke-width="9" fill="none"/><circle id="cdArc" cx="60" cy="60" r="${R}" stroke="${canc?'var(--green)':'var(--red)'}" stroke-width="9" fill="none" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${pend?C*(1-left/10):0}"/></svg><div class="rv"><b class="num" id="cdN">${pend?Math.ceil(left):canc?'✓':'0'}</b><span>${pend?'to cancel':canc?'cancelled':'window over'}</span></div></div>
    <div><div class="tag"><span class="dot"></span>${canc?'Alert cancelled — driver marked safe':pend?'Awaiting confirmation':'Alert raised on dashboard'}</div>
    <h2>${canc?'Driver marked safe':'CRASH DETECTED'}</h2>
    <div class="sosGrid"><span>Vehicle</span><span>Peak acceleration</span><span>Time</span><span>Location</span>
    <b class="num">${E(a.device_id)}</b><b class="num">${a.peak_g} g</b><b class="num">${hms(a.t||a.detected_at_ms)}</b><b class="num">${ll(a.lat,a.lon)}</b></div>
-   <div class="mute" style="margin-top:10px;font-size:12px">${kind} · flagged ${((a.latency_ms||0)/1000).toFixed(1)} s after impact · ${pend?'raises in '+Math.ceil(left)+' s unless cancelled':canc?'no further action':'shown here only — nothing was sent to anyone'}</div></div>
+   <div class="mute" style="margin-top:10px;font-size:12px">${kind} &middot; flagged ${((a.latency_ms||0)/1000).toFixed(1)} s after impact &middot; ${pend?'raises in '+Math.ceil(left)+' s unless cancelled':canc?'no further action':'shown here only — nothing was sent to anyone'}</div></div>
    <div class="acts"><button class="btn g" id="aSafe" ${pend?'':'disabled'}>Mark driver safe</button><button class="btn" id="aCancel" ${pend?'':'disabled'}>Cancel alert</button><button class="btn" id="aView">View location</button></div>`;
   const cancel=async()=>{await fetch('/api/cancel/'+encodeURIComponent(a.device_id),{method:'POST'})};
   $('aSafe').onclick=cancel;$('aCancel').onclick=cancel;
@@ -468,7 +456,7 @@ function renderTel(){$('tN').textContent=S.n;
   const W=svg.clientWidth||600,H=140,mx=Math.max(...d,10),st=W/Math.max(d.length-1,1);
   const pts=d.map((v,i)=>`${(i*st).toFixed(1)},${(H-4-(v/mx)*(H-20)).toFixed(1)}`).join(' ');
   svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
-  svg.innerHTML=`<line x1="0" x2="${W}" y1="${H-4}" y2="${H-4}" stroke="#1F2733"/><text x="0" y="12" fill="#6B7787" font-size="11" font-family="JetBrains Mono">${Math.round(mx)} ms</text><polyline points="${pts}" fill="none" stroke="#3B82F6" stroke-width="1.6" stroke-linejoin="round"/>`}
+  svg.innerHTML=`<line x1="0" x2="${W}" y1="${H-4}" y2="${H-4}" stroke="#d9ddd6"/><text x="0" y="12" fill="#5f6b64" font-size="11" font-family="Overpass Mono">${Math.round(mx)} ms</text><polyline points="${pts}" fill="none" stroke="#00664f" stroke-width="2" stroke-linejoin="round"/>`}
 function stats(s){if(!s)return;$('tP50').textContent=s.p50;$('tP95').textContent=s.p95}
 function setBus(b){const ok=b==='kafka';const e=$('bus');e.className='chip '+(ok?'ok':'warn');e.lastChild.textContent=ok?'Kafka bus':'In-memory bus (no Kafka)';$('tBus').textContent=ok?'Kafka':'In-memory'}
 function setMode(sim){const e=$('mode');e.className='chip '+(sim?'warn':'ok');e.lastChild.textContent=sim?'Simulated rides':'Phone capture (source not verified)'}
@@ -482,21 +470,21 @@ function apply(ev,quiet){
   const d=ev.data;
   if(ev.kind==='vehicle'){const isNew=!S.veh[d.device_id]||S.veh[d.device_id].trip_id!==d.trip_id;S.veh[d.device_id]=d;const t=trip(d.trip_id,d.device_id);
     const p=[d.lat,d.lon],last=t.path[t.path.length-1];if(!last||hav(last,p)>1){if(last)t.dist+=hav(last,p);t.path.push(p);if(t.path.length>600)t.path.shift()}
-    if(isNew&&!quiet)feed(Date.now(),'var(--blue)',`<b>${E(d.device_id)}</b> started streaming`,E(d.trip_id)+(d.simulated?' · simulated':''));
+    if(isNew&&!quiet)feed(Date.now(),'var(--blue)',`<b>${E(d.device_id)}</b> started streaming`,E(d.trip_id)+(d.simulated?' &middot; simulated':''));
     setMode(d.simulated);syncVeh(d);if(drawerFor&&drawerFor[0]==='veh'&&drawerFor[1]===d.device_id)showVeh(d.device_id)}
   else if(ev.kind==='hazard'){const prev=S.hz[d.hazard_id];if(!S.hzFirst[d.hazard_id])S.hzFirst[d.hazard_id]=d.updated_at||Date.now();S.hz[d.hazard_id]=d;syncHz(d);
     if(!quiet){const t=d.updated_at||Date.now();
-      if(!prev)feed(t,d.type==='brake_spot'?'var(--violet)':'var(--amber)',`${E(nice(d.type))} detected`,`${ll(d.lat,d.lon)} · candidate`);
-      else if(prev.status!=='confirmed'&&d.status==='confirmed')feed(t,'var(--red)',`<b>${E(nice(d.type))} confirmed</b> after ${d.hits} reports`,`${d.trips.length} unique trips · ${ll(d.lat,d.lon)}`);}
+      if(!prev)feed(t,d.type==='brake_spot'?'var(--violet)':'var(--amber)',`${E(nice(d.type))} detected`,`${ll(d.lat,d.lon)} &middot; candidate`);
+      else if(prev.status!=='confirmed'&&d.status==='confirmed')feed(t,'var(--red)',`<b>${E(nice(d.type))} confirmed</b> after ${d.hits} reports`,`${d.trips.length} unique trips &middot; ${ll(d.lat,d.lon)}`);}
     if(drawerFor&&drawerFor[0]==='hz'&&drawerFor[1]===d.hazard_id)showHz(d.hazard_id)}
   else if(ev.kind==='score'){const t=trip(d.trip_id,d.device_id);t.score=d.score;t.events.push(d);
-    if(!quiet){if(d.tag)feed(d.t||Date.now(),'var(--green)',`<b>${E(d.device_id)}</b> braked for confirmed hazard`,'0 points deducted · score '+d.score);
-      else feed(d.t||Date.now(),'var(--amber)',`${E(nice(d.event))} · <b>${E(d.device_id)}</b>`,`−${d.deduction} pts · score updated to ${d.score}`)}}
+    if(!quiet){if(d.tag)feed(d.t||Date.now(),'var(--green)',`<b>${E(d.device_id)}</b> braked for confirmed hazard`,'0 points deducted &middot; score '+d.score);
+      else feed(d.t||Date.now(),'var(--amber)',`${E(nice(d.event))} &middot; <b>${E(d.device_id)}</b>`,`−${d.deduction} pts &middot; score updated to ${d.score}`)}}
   else if(ev.kind==='sos'){const prev=S.alerts[d.alert_id];S.alerts[d.alert_id]=d;syncSos(d);
     if(!quiet&&(!prev||prev.status!==d.status)){
-      if(d.status==='pending'){feed(d.t||Date.now(),'var(--red)',`<b style="color:var(--red)">Crash detected</b> · ${E(d.device_id)}`,`peak ${d.peak_g} g · 10 s to cancel`);go('sos')}
-      else if(d.status==='raised')feed(Date.now(),'var(--red)',`Alert raised on dashboard · ${E(d.device_id)}`,'nothing was sent to anyone');
-      else feed(Date.now(),'var(--green)',`Driver marked safe · ${E(d.device_id)}`,'alert cancelled')}
+      if(d.status==='pending'){feed(d.t||Date.now(),'var(--red)',`<b style="color:var(--red)">Crash detected</b> &middot; ${E(d.device_id)}`,`peak ${d.peak_g} g &middot; 10 s to cancel`);go('sos')}
+      else if(d.status==='raised')feed(Date.now(),'var(--red)',`Alert raised on dashboard &middot; ${E(d.device_id)}`,'nothing was sent to anyone');
+      else feed(Date.now(),'var(--green)',`Driver marked safe &middot; ${E(d.device_id)}`,'alert cancelled')}
     renderSos()}
   render()}
 

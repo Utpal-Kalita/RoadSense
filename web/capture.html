@@ -1,53 +1,59 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0B0F14">
+<meta name="theme-color" content="#00664f">
 <title>RoadSense Capture</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap">
+<link rel="stylesheet" href="/assets/rs.css">
 <style>
-:root{--bg:#0B0F14;--card:#141A22;--line:#1F2733;--line2:#2A3442;--ink:#E6EBF2;--ink2:#A9B4C2;--mute:#6B7787;--blue:#3B82F6;--green:#22C55E;--amber:#F59E0B;--red:#EF4444;--mono:'JetBrains Mono',ui-monospace,monospace}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased;padding:16px 16px calc(16px + env(safe-area-inset-bottom));max-width:480px;margin-inline:auto;min-height:100vh;display:flex;flex-direction:column;gap:12px}
-.num{font-family:var(--mono);font-variant-numeric:tabular-nums}
-header{display:flex;align-items:center;gap:10px;padding:4px 0 8px}
-header b{font-size:17px;letter-spacing:-.01em}
+body{padding:0 0 calc(16px + env(safe-area-inset-bottom));max-width:480px;margin-inline:auto;min-height:100vh;display:flex;flex-direction:column;gap:12px;font-size:16px}
+header{display:flex;align-items:center;gap:10px;padding:14px 16px 16px;background:var(--sign);color:#fff;position:relative}
+header::after{content:"";position:absolute;inset:auto 0 0 0;height:3px;background:#fff}
+header b{font-size:20px;font-weight:800;letter-spacing:-.01em}
 .sp{flex:1}
-.chip{display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 10px;border:1px solid var(--line2);border-radius:99px;font-size:12px;color:var(--ink2)}
-.dot{width:7px;height:7px;border-radius:50%;background:var(--mute)}
-.ok .dot{background:var(--green)}.warn .dot{background:var(--amber)}.bad .dot{background:var(--red)}
-.card{background:var(--card);border:1px solid var(--line);border-radius:12px}
-.checks{display:grid;grid-template-columns:1fr 1fr;gap:0}
-.ck{display:flex;align-items:center;gap:10px;padding:14px;border-bottom:1px solid var(--line)}
-.ck:nth-child(odd){border-right:1px solid var(--line)}
+.wrap{display:flex;flex-direction:column;gap:12px;padding:0 16px;flex:1}
+.chip{display:inline-flex;align-items:center;gap:7px;height:30px;padding:0 11px;border-radius:4px;background:rgb(255 255 255 / .14);font:700 13px/1 var(--sans);color:#fff}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--sign-soft)}
+.chip.ok .dot{background:#7ee2a8}.chip.warn{background:var(--caution);color:#2a1d00}.chip.warn .dot{background:#2a1d00}.chip.bad{background:var(--warn)}.chip.bad .dot{background:#fff}
+.card{background:#fff;border:1px solid var(--rule);border-radius:var(--r-lg);box-shadow:var(--shadow)}
+.checks{display:grid;grid-template-columns:1fr 1fr}
+.ck{display:flex;align-items:center;gap:12px;padding:14px;border-bottom:1px solid var(--rule)}
+.ck:nth-child(odd){border-right:1px solid var(--rule)}
 .ck:nth-last-child(-n+2){border-bottom:0}
-.ck span{font-size:13px;color:var(--ink2)}.ck b{display:block;font-size:13px;font-weight:600;color:var(--ink)}
-.ck .dot{width:9px;height:9px}
-.hero{padding:22px 16px;text-align:center}
-.hero .l{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--mute);font-weight:600}
-.speed{font-size:76px;font-weight:600;letter-spacing:-.04em;line-height:1;margin:8px 0 2px}
-.speed small{font-size:18px;color:var(--mute);font-weight:500;letter-spacing:0;margin-left:4px}
-.row3{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--line);margin-top:18px}
-.row3 div{padding:12px 4px 0}.row3 div+div{border-left:1px solid var(--line)}
-.row3 span{display:block;font-size:11px;color:var(--mute)}.row3 b{font-size:16px;font-weight:600}
-.setup{padding:14px;display:flex;flex-direction:column;gap:10px}
-label{font-size:12px;color:var(--mute);display:block;margin-bottom:4px}
-input{width:100%;height:42px;padding:0 12px;border-radius:8px;border:1px solid var(--line2);background:var(--bg);color:var(--ink);font:14px var(--mono)}
-.sensors{padding:12px 14px;display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
-.sensors div{text-align:center}.sensors span{display:block;font-size:11px;color:var(--mute)}.sensors b{font-size:14px;font-weight:500}
-.sensors h5{grid-column:1/-1;margin:0;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--mute);font-weight:600;text-align:left}
+.ck b{display:block;font-size:14.5px;font-weight:800}.ck span{font-size:13.5px;color:var(--mute)}
+.ck .dot{width:12px;height:12px;border-radius:3px;background:#c9cec6;flex:none}
+.ck.ok .dot{background:var(--ok)}.ck.ok span{color:var(--ok);font-weight:700}
+.ck.warn .dot{background:var(--caution)}.ck.warn span{color:var(--caution-ink);font-weight:700}
+.ck.bad .dot{background:var(--warn)}.ck.bad span{color:var(--warn);font-weight:700}
+.hero{position:relative;background:var(--sign);color:#fff;border-radius:var(--r-lg);padding:22px 18px 18px;text-align:center}
+.hero::before{content:"";position:absolute;inset:5px;border:2px solid rgb(255 255 255 / .92);border-radius:7px;pointer-events:none}
+.hero .l{font-size:14px;font-weight:700;color:var(--sign-soft)}
+.speed{font:700 88px/1 var(--mono);letter-spacing:-.04em;margin:8px 0 2px}
+.speed small{font:700 20px var(--sans);color:var(--sign-soft);letter-spacing:0;margin-left:6px}
+.row3{display:grid;grid-template-columns:repeat(3,1fr);border-top:2px solid rgb(255 255 255 / .35);margin-top:16px}
+.row3 div{padding:12px 4px 0}.row3 div+div{border-left:2px solid rgb(255 255 255 / .35)}
+.row3 span{display:block;font-size:12.5px;font-weight:700;color:var(--sign-soft)}.row3 b{font:700 18px var(--mono)}
+.setup{padding:16px;display:flex;flex-direction:column;gap:12px}
+label{font-size:13.5px;font-weight:700;color:var(--ink-2);display:block;margin-bottom:5px}
+input{width:100%;height:48px;padding:0 12px;border-radius:var(--r);border:1.5px solid var(--rule-strong);background:#fff;color:var(--ink);font:500 16px var(--mono)}
+input:focus{border-color:var(--route);outline:none;box-shadow:0 0 0 3px var(--route-soft)}
+.sensors{padding:14px 16px;display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.sensors div{text-align:center}.sensors span{display:block;font-size:12.5px;color:var(--mute)}.sensors b{font:600 16px var(--mono)}
+.sensors h2{grid-column:1/-1;margin:0;font-size:15px;font-weight:800;text-align:left}
 .main{margin-top:auto;display:flex;flex-direction:column;gap:10px}
-.big{height:64px;width:100%;border:0;border-radius:14px;font:700 17px Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;cursor:pointer;background:var(--blue);color:#fff}
-.big.stop{background:var(--card);color:var(--ink);border:1px solid var(--line2)}
-.big.sos{background:var(--red);height:84px;font-size:19px;animation:p 1s infinite}
-@keyframes p{50%{box-shadow:0 0 0 8px rgba(239,68,68,.2)}}
-.note{font-size:12px;color:var(--mute);text-align:center;line-height:1.5;margin:0}
-.live .setup{display:none}.idle .sensors,.idle .stopOnly{display:none}
+.big{min-height:68px;width:100%;border:0;border-radius:var(--r-lg);font:800 19px/1 var(--sans);letter-spacing:.06em;text-transform:uppercase;cursor:pointer;background:var(--sign);color:#fff;position:relative}
+.big::before{content:"";position:absolute;inset:5px;border:2px solid rgb(255 255 255 / .9);border-radius:7px}
+.big.stop{background:#fff;color:var(--ink);box-shadow:inset 0 0 0 2px var(--rule-strong)}.big.stop::before{display:none}
+.big.sos{background:#fff;color:var(--warn);min-height:92px;font-size:21px;box-shadow:inset 0 0 0 8px var(--warn);animation:p 1s infinite}.big.sos::before{display:none}
+@keyframes p{50%{box-shadow:inset 0 0 0 8px var(--warn),0 0 0 8px rgb(200 16 46 / .2)}}
+.note{font-size:13.5px;color:var(--mute);text-align:center;line-height:1.5;margin:0}
+.live .setup{display:none}.idle .sensors{display:none}
 </style></head><body class="idle">
 <header>
-  <svg width="26" height="26" viewBox="0 0 24 24"><rect width="24" height="24" rx="6" fill="#3B82F6"/><path d="M7 18 10.5 6M17 18 13.5 6" stroke="#fff" stroke-width="2" stroke-linecap="round"/><path d="M12 8v1.5M12 12v1.5M12 16v1.5" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/></svg>
+  <svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><rect x="1" y="1" width="26" height="26" rx="5" fill="#fff"/><rect x="3.5" y="3.5" width="21" height="21" rx="3" fill="#00664f"/><path d="M9 21 12.2 7M19 21 15.8 7" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/><path d="M14 9v2M14 13.5v2M14 18v2" stroke="#f2a900" stroke-width="2" stroke-linecap="round"/></svg>
   <b>RoadSense</b><span class="sp"></span>
   <span class="chip" id="conn"><span class="dot"></span><span>Not streaming</span></span>
 </header>
+<div class="wrap">
 
 <div class="card checks">
   <div class="ck" id="cGps"><span class="dot"></span><div><b>GPS</b><span>Waiting</span></div></div>
@@ -72,7 +78,7 @@ input{width:100%;height:42px;padding:0 12px;border-radius:8px;border:1px solid v
 </div>
 
 <div class="card sensors">
-  <h5>Live sensors · <span class="num" id="tripL" style="text-transform:none;letter-spacing:0"></span></h5>
+  <h2>Live sensors &middot; <span class="num" id="tripL"></span></h2>
   <div><span>ax (g)</span><b class="num" id="ax">0.00</b></div><div><span>ay (g)</span><b class="num" id="ay">0.00</b></div><div><span>az (g)</span><b class="num" id="az">0.00</b></div>
   <div><span>gx (°/s)</span><b class="num" id="gx">0</b></div><div><span>gy (°/s)</span><b class="num" id="gy">0</b></div><div><span>gz (°/s)</span><b class="num" id="gz">0</b></div>
   <div><span>|a| (g)</span><b class="num" id="am">0.00</b></div><div><span>Peak (g)</span><b class="num" id="pk">0.00</b></div><div><span>Sample rate</span><b class="num">50 Hz</b></div>
@@ -82,6 +88,7 @@ input{width:100%;height:42px;padding:0 12px;border-radius:8px;border:1px solid v
   <button class="big sos" id="cancel" style="display:none">I'm OK — cancel alert</button>
   <button class="big" id="go">Start ride</button>
   <p class="note">Set up before the vehicle moves. A passenger should hold the phone, never the driver.<br>Needs HTTPS and motion + location permission. Rule-based detection, not certified for safety use.</p>
+</div>
 </div>
 
 <script>

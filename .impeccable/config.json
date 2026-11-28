@@ -1,0 +1,18 @@
+{
+  "buildPath": "code",
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "tight-leading",
+        "value": "*",
+        "files": [
+          "web/index.html"
+        ],
+        "createdAt": "2026-11-28T21:11:35.346Z",
+        "reason": "agent judgement: flagged lines are display headings, roundel numerals and sign legends at 21px+ set tight on purpose; body text is 1.6"
+      }
+    ]
+  }
+}
