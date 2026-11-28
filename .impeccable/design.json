@@ -1,0 +1,586 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-28T21:23:05.335549+00:00",
+  "title": "Design System: RoadSense",
+  "extensions": {
+    "colorMeta": {
+      "sign": {
+        "role": "primary",
+        "displayName": "NH Sign Green",
+        "canonical": "oklch(45.4% 0.090 170)",
+        "tonalRamp": [
+          "#001009",
+          "#002f22",
+          "#115140",
+          "#27765f",
+          "#539982",
+          "#84bca8",
+          "#b1dccc",
+          "#d6f8eb"
+        ]
+      },
+      "sign-deep": {
+        "role": "primary",
+        "displayName": "Gantry Deep Green",
+        "canonical": "oklch(37.4% 0.074 170)",
+        "tonalRamp": [
+          "#000f09",
+          "#0a2d23",
+          "#204f41",
+          "#387360",
+          "#5f9683",
+          "#8db9a9",
+          "#b7dacd",
+          "#daf6eb"
+        ]
+      },
+      "sign-soft": {
+        "role": "primary",
+        "displayName": "Plate Tint",
+        "canonical": "oklch(90.5% 0.027 170)",
+        "tonalRamp": [
+          "#060d0a",
+          "#1f2925",
+          "#3a4943",
+          "#586b64",
+          "#7b8e87",
+          "#a2b2ac",
+          "#c8d4cf",
+          "#e7f1ed"
+        ]
+      },
+      "route": {
+        "role": "secondary",
+        "displayName": "Route-Marker Blue",
+        "canonical": "oklch(47.8% 0.147 254)",
+        "tonalRamp": [
+          "#000925",
+          "#002550",
+          "#0d4580",
+          "#2266b3",
+          "#4d8bd6",
+          "#7eb1f0",
+          "#acd4ff",
+          "#d1f2ff"
+        ]
+      },
+      "route-soft": {
+        "role": "secondary",
+        "displayName": "Route Wash",
+        "canonical": "oklch(94.4% 0.019 248)",
+        "tonalRamp": [
+          "#080c0f",
+          "#22272c",
+          "#3f464d",
+          "#5e6770",
+          "#818a93",
+          "#a7afb6",
+          "#ccd2d8",
+          "#eaeff4"
+        ]
+      },
+      "warn": {
+        "role": "tertiary",
+        "displayName": "Warning Red",
+        "canonical": "oklch(53.0% 0.207 22)",
+        "tonalRamp": [
+          "#260000",
+          "#540005",
+          "#870018",
+          "#bc152d",
+          "#e34e53",
+          "#fe8482",
+          "#ffb2ae",
+          "#ffd7d3"
+        ]
+      },
+      "warn-soft": {
+        "role": "tertiary",
+        "displayName": "Warning Wash",
+        "canonical": "oklch(94.5% 0.022 7)",
+        "tonalRamp": [
+          "#0f090a",
+          "#2d2425",
+          "#4e4143",
+          "#716164",
+          "#948487",
+          "#b8aaac",
+          "#d9cecf",
+          "#f5eced"
+        ]
+      },
+      "caution": {
+        "role": "tertiary",
+        "displayName": "Caution Amber",
+        "canonical": "oklch(78.5% 0.164 78)",
+        "tonalRamp": [
+          "#1b0400",
+          "#401c00",
+          "#693800",
+          "#955600",
+          "#b97b00",
+          "#d7a450",
+          "#f3ca8b",
+          "#ffe9b8"
+        ]
+      },
+      "caution-ink": {
+        "role": "tertiary",
+        "displayName": "Amber Ink",
+        "canonical": "oklch(43.4% 0.090 79)",
+        "tonalRamp": [
+          "#140900",
+          "#342301",
+          "#594012",
+          "#806026",
+          "#a3844f",
+          "#c4aa7f",
+          "#e3ceac",
+          "#fdecd1"
+        ]
+      },
+      "caution-soft": {
+        "role": "tertiary",
+        "displayName": "Amber Wash",
+        "canonical": "oklch(96.4% 0.039 91)",
+        "tonalRamp": [
+          "#0e0b04",
+          "#2b2619",
+          "#4b4532",
+          "#6e664e",
+          "#918971",
+          "#b4ae9a",
+          "#d6d1c1",
+          "#f3eee2"
+        ]
+      },
+      "ok": {
+        "role": "tertiary",
+        "displayName": "Safe Green",
+        "canonical": "oklch(46.3% 0.113 152)",
+        "tonalRamp": [
+          "#001102",
+          "#023014",
+          "#17522c",
+          "#2d7746",
+          "#579b6a",
+          "#87bd95",
+          "#b3debd",
+          "#d7f9de"
+        ]
+      },
+      "ok-soft": {
+        "role": "tertiary",
+        "displayName": "Safe Wash",
+        "canonical": "oklch(94.9% 0.023 158)",
+        "tonalRamp": [
+          "#080c09",
+          "#212924",
+          "#3d4841",
+          "#5c6a61",
+          "#7f8d84",
+          "#a6b1aa",
+          "#cad4ce",
+          "#e9f1ec"
+        ]
+      },
+      "ground": {
+        "role": "neutral",
+        "displayName": "Pale Concrete",
+        "canonical": "oklch(96.6% 0.004 122)",
+        "tonalRamp": [
+          "#0b0b0a",
+          "#262725",
+          "#454543",
+          "#666664",
+          "#898987",
+          "#adaeac",
+          "#d1d1cf",
+          "#eeefed"
+        ]
+      },
+      "plate": {
+        "role": "neutral",
+        "displayName": "White Plate",
+        "canonical": "oklch(100.0% 0.000 90)",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#262626",
+          "#454545",
+          "#666666",
+          "#898989",
+          "#aeaeae",
+          "#d1d1d1",
+          "#eeeeee"
+        ]
+      },
+      "rule": {
+        "role": "neutral",
+        "displayName": "Kerb Rule",
+        "canonical": "oklch(89.2% 0.010 131)",
+        "tonalRamp": [
+          "#0a0c0a",
+          "#252724",
+          "#434642",
+          "#646762",
+          "#878a85",
+          "#acafaa",
+          "#cfd2ce",
+          "#edefec"
+        ]
+      },
+      "rule-strong": {
+        "role": "neutral",
+        "displayName": "Kerb Rule Strong",
+        "canonical": "oklch(79.7% 0.015 133)",
+        "tonalRamp": [
+          "#0a0c09",
+          "#252723",
+          "#434640",
+          "#63685f",
+          "#868b83",
+          "#abafa8",
+          "#cfd2cc",
+          "#edefeb"
+        ]
+      },
+      "tag-mute": {
+        "role": "neutral",
+        "displayName": "Muted Tag",
+        "canonical": "oklch(93.7% 0.006 129)",
+        "tonalRamp": [
+          "#0b0b0a",
+          "#262725",
+          "#444543",
+          "#656763",
+          "#888a86",
+          "#adaeac",
+          "#d0d1cf",
+          "#eeefed"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Road Ink",
+        "canonical": "oklch(23.4% 0.014 163)",
+        "tonalRamp": [
+          "#090c0a",
+          "#232825",
+          "#404743",
+          "#606964",
+          "#838c87",
+          "#a9b0ac",
+          "#cdd3cf",
+          "#ebf0ed"
+        ]
+      },
+      "ink-2": {
+        "role": "neutral",
+        "displayName": "Road Ink 2",
+        "canonical": "oklch(38.6% 0.017 162)",
+        "tonalRamp": [
+          "#080c0a",
+          "#222825",
+          "#3f4743",
+          "#5e6963",
+          "#818c86",
+          "#a7b0ab",
+          "#ccd3cf",
+          "#eaf0ed"
+        ]
+      },
+      "mute": {
+        "role": "neutral",
+        "displayName": "Verge Grey",
+        "canonical": "oklch(51.5% 0.018 160)",
+        "tonalRamp": [
+          "#080c0a",
+          "#222825",
+          "#3f4742",
+          "#5e6963",
+          "#818c86",
+          "#a7b1ab",
+          "#cbd3cf",
+          "#eaf0ed"
+        ]
+      },
+      "asphalt": {
+        "role": "neutral",
+        "displayName": "Asphalt",
+        "canonical": "oklch(36.5% 0.010 152)",
+        "tonalRamp": [
+          "#0a0c0a",
+          "#242725",
+          "#424643",
+          "#626863",
+          "#868b87",
+          "#abafac",
+          "#ced2cf",
+          "#ecefed"
+        ]
+      },
+      "lane-paint": {
+        "role": "neutral",
+        "displayName": "Lane Paint",
+        "canonical": "oklch(95.9% 0.011 107)",
+        "tonalRamp": [
+          "#0b0b09",
+          "#272723",
+          "#454540",
+          "#676660",
+          "#8a8a83",
+          "#aeaea9",
+          "#d1d1cd",
+          "#efefeb"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Gantry Legend",
+        "purpose": "Landing hero headline on the gantry plate only."
+      },
+      "headline": {
+        "displayName": "Section Legend",
+        "purpose": "Landing section heads."
+      },
+      "title": {
+        "displayName": "View Title",
+        "purpose": "Dashboard view heads."
+      },
+      "card-title": {
+        "displayName": "Card Title",
+        "purpose": "Card header labels."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "App surfaces (16px on capture)."
+      },
+      "body-long": {
+        "displayName": "Body Long",
+        "purpose": "Landing prose; leads at 20px, 60ch."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Tags, chips, table headers, rail heads; sentence case."
+      },
+      "numeral-sign": {
+        "displayName": "Sign Numeral",
+        "purpose": "KPI plate values; scales up for single readouts."
+      },
+      "numeral": {
+        "displayName": "Numeral",
+        "purpose": "Every inline number, time and ID, tabular."
+      }
+    },
+    "shadows": [
+      {
+        "name": "ambient-plate",
+        "value": "0 1px 2px rgb(24 32 28 / .06), 0 8px 24px -12px rgb(24 32 28 / .18)",
+        "purpose": "Cards, plates, legend, vehicle labels."
+      },
+      {
+        "name": "gantry-lift",
+        "value": "0 30px 60px -30px rgb(0 77 59 / .55)",
+        "purpose": "Landing hero gantry only."
+      },
+      {
+        "name": "screenshot-lift",
+        "value": "0 40px 80px -40px rgb(24 32 28 / .45)",
+        "purpose": "Landing product screenshot."
+      },
+      {
+        "name": "warning-border",
+        "value": "inset 0 0 0 6px #c8102e",
+        "purpose": "Alert plate; 8px crash hero, 10px landing crash plate, 11px roundels."
+      },
+      {
+        "name": "drawer-edge",
+        "value": "-12px 0 30px -18px rgb(24 32 28 / .35)",
+        "purpose": "Map detail drawer."
+      },
+      {
+        "name": "focus-ring",
+        "value": "outline: 3px solid #0b5cad; outline-offset: 2px",
+        "purpose": "Global :focus-visible."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease",
+        "value": "cubic-bezier(.16, 1, .3, 1)",
+        "purpose": "All state transitions (0.2s controls, 0.35s drawer and exit arrows)."
+      },
+      {
+        "name": "feed-flash",
+        "value": "background route-wash to transparent, 0.9s",
+        "purpose": "New activity row."
+      },
+      {
+        "name": "countdown",
+        "value": "stroke-dashoffset linear 10s",
+        "purpose": "Crash cancel window ring."
+      },
+      {
+        "name": "alert-blink",
+        "value": "opacity steps(2) 1s infinite",
+        "purpose": "Pending crash dot."
+      },
+      {
+        "name": "reduced-motion",
+        "value": "durations to .01ms",
+        "purpose": "prefers-reduced-motion: reduce."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "dash-stack",
+        "value": "1100px"
+      },
+      {
+        "name": "landing-stack",
+        "value": "960px"
+      },
+      {
+        "name": "dash-mobile",
+        "value": "760px"
+      },
+      {
+        "name": "landing-narrow",
+        "value": "560px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Default Button",
+      "kind": "button",
+      "refersTo": "button",
+      "description": "White-plate control for secondary actions.",
+      "html": "<button class=\"ds-btn\">Start over</button>",
+      "css": ".ds-btn{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 16px;border-radius:6px;border:1.5px solid var(--rule-strong,#b9bfb5);background:#fff;color:var(--ink,#18201c);font:700 14px/1 Overpass,system-ui,sans-serif;letter-spacing:.01em;cursor:pointer;transition:border-color .2s cubic-bezier(.16,1,.3,1),transform .1s}.ds-btn:hover{border-color:var(--ink-2,#3c4741)}.ds-btn:active{transform:translateY(1px)}.ds-btn:focus-visible{outline:3px solid var(--route,#0b5cad);outline-offset:2px}"
+    },
+    {
+      "name": "Go Button",
+      "kind": "button",
+      "refersTo": "button-go",
+      "description": "Primary action in Sign Green.",
+      "html": "<button class=\"ds-btn-go\">Open the live dashboard</button>",
+      "css": ".ds-btn-go{display:inline-flex;align-items:center;min-height:40px;padding:0 16px;border-radius:6px;border:1.5px solid var(--sign,#00664f);background:var(--sign,#00664f);color:#fff;font:700 14px/1 Overpass,system-ui,sans-serif;letter-spacing:.01em;cursor:pointer;transition:background .2s cubic-bezier(.16,1,.3,1),transform .1s}.ds-btn-go:hover{background:var(--sign-deep,#004d3b);border-color:var(--sign-deep,#004d3b)}.ds-btn-go:active{transform:translateY(1px)}.ds-btn-go:focus-visible{outline:3px solid var(--route,#0b5cad);outline-offset:2px}"
+    },
+    {
+      "name": "Status Tags",
+      "kind": "chip",
+      "refersTo": "tag-warn",
+      "description": "Coloured state always paired with a word.",
+      "html": "<span class=\"ds-tag ds-tag--route\"><i></i>Live</span> <span class=\"ds-tag ds-tag--caution\"><i></i>Candidate</span> <span class=\"ds-tag ds-tag--warn\"><i></i>Confirmed</span> <span class=\"ds-tag ds-tag--ok\"><i></i>Braked for hazard</span>",
+      "css": ".ds-tag{display:inline-flex;align-items:center;gap:6px;height:22px;padding:0 8px;border-radius:4px;font:700 12px/1 Overpass,system-ui,sans-serif;white-space:nowrap}.ds-tag i{width:7px;height:7px;border-radius:50%;background:currentColor}.ds-tag--route{background:#e3eef9;color:#0b5cad}.ds-tag--caution{background:#fdf3d6;color:#6b4a00}.ds-tag--warn{background:#fbe7ea;color:#c8102e}.ds-tag--ok{background:#e2f3e8;color:#146a37}"
+    },
+    {
+      "name": "Sign Plate KPI",
+      "kind": "custom",
+      "refersTo": "sign-plate",
+      "description": "Overhead guide-sign plate for headline numbers.",
+      "html": "<div class=\"ds-plate\"><div class=\"ds-plate-l\">Confirmed hazards</div><div class=\"ds-plate-v\">3</div><div class=\"ds-plate-s\">2+ trips agree</div></div>",
+      "css": ".ds-plate{position:relative;background:#00664f;color:#fff;border-radius:10px;padding:16px 20px 18px;min-height:112px;display:flex;flex-direction:column;gap:2px;font-family:Overpass,system-ui,sans-serif;box-shadow:0 1px 2px rgb(24 32 28 / .06),0 8px 24px -12px rgb(24 32 28 / .18)}.ds-plate::before{content:\"\";position:absolute;inset:5px;border:2px solid rgb(255 255 255 / .92);border-radius:7px;pointer-events:none}.ds-plate-l{font-size:14.5px;font-weight:700}.ds-plate-v{font:700 40px/1.05 'Overpass Mono',ui-monospace,monospace;letter-spacing:-.02em;font-variant-numeric:tabular-nums}.ds-plate-s{font-size:12.5px;color:#cfe6dd}"
+    },
+    {
+      "name": "Alert Plate",
+      "kind": "custom",
+      "refersTo": "sign-plate",
+      "description": "White plate inside a red inset border for alerts.",
+      "html": "<div class=\"ds-alert\"><div class=\"ds-alert-l\">Crash alerts</div><div class=\"ds-alert-v\">1</div><div class=\"ds-alert-s\">Awaiting confirmation</div></div>",
+      "css": ".ds-alert{background:#fff;color:#18201c;border-radius:10px;padding:16px 20px 18px;min-height:112px;display:flex;flex-direction:column;gap:2px;font-family:Overpass,system-ui,sans-serif;box-shadow:inset 0 0 0 6px #c8102e,0 1px 2px rgb(24 32 28 / .06),0 8px 24px -12px rgb(24 32 28 / .18)}.ds-alert-l{font-size:14.5px;font-weight:700}.ds-alert-v{font:700 40px/1.05 'Overpass Mono',ui-monospace,monospace;color:#c8102e}.ds-alert-s{font-size:12.5px;color:#3c4741}"
+    },
+    {
+      "name": "Hazard Triangles",
+      "kind": "custom",
+      "refersTo": "",
+      "description": "Candidate (amber) and confirmed (white) warning triangles.",
+      "html": "<span class=\"ds-tri\"><svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" aria-label=\"Candidate hazard\"><path d=\"M12 2.5 22 20H2z\" fill=\"#f2a900\" stroke=\"#c8102e\" stroke-width=\"2\" stroke-linejoin=\"round\"/><path d=\"M12 9.2v5\" stroke=\"#18201c\" stroke-width=\"2.2\" stroke-linecap=\"round\"/><circle cx=\"12\" cy=\"17\" r=\"1.2\" fill=\"#18201c\"/></svg><svg width=\"30\" height=\"30\" viewBox=\"0 0 24 24\" aria-label=\"Confirmed hazard\"><path d=\"M12 2.5 22 20H2z\" fill=\"#fff\" stroke=\"#c8102e\" stroke-width=\"2.4\" stroke-linejoin=\"round\"/><path d=\"M12 9.2v5\" stroke=\"#18201c\" stroke-width=\"2.2\" stroke-linecap=\"round\"/><circle cx=\"12\" cy=\"17\" r=\"1.2\" fill=\"#18201c\"/></svg></span>",
+      "css": ".ds-tri{display:inline-flex;gap:12px;align-items:end;padding:12px;background:#e8ebe5;border-radius:6px}.ds-tri svg{filter:drop-shadow(0 2px 3px rgb(24 32 28 / .35))}"
+    },
+    {
+      "name": "Rail Navigation",
+      "kind": "nav",
+      "refersTo": "nav-item",
+      "description": "Dashboard rail on Gantry Deep Green.",
+      "html": "<nav class=\"ds-rail\"><button class=\"ds-nav ds-nav--on\">Overview</button><button class=\"ds-nav\">Live map</button><button class=\"ds-nav\">Crash alerts<span class=\"ds-ct\">1</span></button></nav>",
+      "css": ".ds-rail{background:#004d3b;padding:16px 12px;display:flex;flex-direction:column;gap:2px;width:232px}.ds-nav{display:flex;align-items:center;gap:10px;height:40px;padding:0 12px;border-radius:6px;border:0;background:none;color:#cfe6dd;text-align:left;width:100%;font:600 14.5px/1 Overpass,system-ui,sans-serif;cursor:pointer}.ds-nav:hover{background:rgb(255 255 255 / .08);color:#fff}.ds-nav:focus-visible{outline:3px solid #0b5cad;outline-offset:2px}.ds-nav--on,.ds-nav--on:hover{background:#fff;color:#004d3b}.ds-ct{margin-left:auto;font:700 11.5px/1 'Overpass Mono',monospace;min-width:22px;height:20px;padding:0 6px;border-radius:4px;background:#c8102e;color:#fff;display:inline-flex;align-items:center;justify-content:center}"
+    },
+    {
+      "name": "Text Field",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Capture-page field with mono value and route-blue focus.",
+      "html": "<label class=\"ds-lbl\">Trip ID<input class=\"ds-input\" value=\"trip-0417\"></label>",
+      "css": ".ds-lbl{display:block;font:700 13.5px Overpass,system-ui,sans-serif;color:#3c4741}.ds-input{display:block;margin-top:5px;width:100%;height:48px;padding:0 12px;border-radius:6px;border:1.5px solid #b9bfb5;background:#fff;color:#18201c;font:500 16px 'Overpass Mono',monospace}.ds-input:focus{border-color:#0b5cad;outline:none;box-shadow:0 0 0 3px #e3eef9}"
+    },
+    {
+      "name": "Card",
+      "kind": "card",
+      "refersTo": "card",
+      "description": "White work plate with header rule.",
+      "html": "<div class=\"ds-card\"><div class=\"ds-ch\">Live activity</div><div class=\"ds-cb\">Candidate hazard reported on trip B.</div></div>",
+      "css": ".ds-card{background:#fff;border:1px solid #d9ddd6;border-radius:10px;box-shadow:0 1px 2px rgb(24 32 28 / .06),0 8px 24px -12px rgb(24 32 28 / .18);font:400 15px/1.5 Overpass,system-ui,sans-serif;color:#18201c}.ds-ch{display:flex;align-items:center;min-height:48px;padding:0 16px;border-bottom:1px solid #d9ddd6;font-weight:800}.ds-cb{padding:16px}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The National Highway Gantry",
+    "overview": "**Creative North Star: \"The National Highway Gantry\"**\n\nRoadSense reads the way a driver reads the road. The numbers that matter sit on overhead guide-sign plates in reflective NH green with white lettering and a white inset keyline; hazards are warning triangles with a red border; vehicles are route-marker blue; a crash is a white plate inside a heavy red border. The world is Indian national-highway signage, chosen by the user over a survey-sheet direction, and it is shared by all three surfaces: the dashboard and phone capture page (Operate) and the landing page (Persuade).\n\nThe ground is pale concrete, work areas are white plates with a hairline rule, and green owns the shell: the top strip, the navigation rail and the sign plates. Density is operator density on the dashboard (15px body, 12px labels, tables and feeds) and roomier on the landing (17px body, 120px section rhythm). Every coloured state carries a word. The category default this world rejects is the near-black console with a neon accent and grey cards.",
+    "keyCharacteristics": [
+      "Green sign plates with a white inset keyline for headline numbers and hero statements.",
+      "State carried by road furniture: triangles for hazards, blue for vehicles, a red-bordered plate for crash.",
+      "Overpass for lettering, Overpass Mono with tabular figures for every numeral.",
+      "Pale concrete ground, white work plates, one soft ambient shadow.",
+      "Colour never carries state alone: tags pair a dot with a word."
+    ],
+    "rules": [
+      {
+        "name": "The Green Shell Rule",
+        "body": "Sign Green owns structure (strip, rail, sign plates, primary action) and never becomes the page ground. Work happens on white plates over concrete.",
+        "section": "colors"
+      },
+      {
+        "name": "The Road Furniture Rule",
+        "body": "State takes the road's own sign: a red-bordered triangle for hazards (amber fill = candidate, white fill = confirmed), blue for vehicles, a white plate inside a red border for a crash. Do not invent new state shapes or hues.",
+        "section": "colors"
+      },
+      {
+        "name": "The Word With Every Colour Rule",
+        "body": "Every coloured state is a tag, chip or label with text. A dot or fill alone never carries meaning.",
+        "section": "colors"
+      },
+      {
+        "name": "The Distance Board Rule",
+        "body": "Every numeral, time, ID and Kafka topic name is Overpass Mono with tabular figures. Words stay in Overpass.",
+        "section": "typography"
+      },
+      {
+        "name": "The Emergency Capitals Rule",
+        "body": "Uppercase is reserved for the crash plate legend (900 weight, 34px) and the capture page's single big action buttons (0.06em tracking). Everything else is sentence case.",
+        "section": "typography"
+      },
+      {
+        "name": "The Inset Border Rule",
+        "body": "A warning or safe border is an inset ring on a white plate, never an outer glow or a coloured fill.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "**Do** put headline numbers on a Sign Green plate with the white inset keyline (2px, inset 4–5px, 7px radius).",
+      "**Do** mark hazards with the red-bordered triangle: amber fill (#f2a900) for candidate, white for confirmed.",
+      "**Do** pair every coloured state with a word, as tags (dot + label) or chips.",
+      "**Do** set every number, time and ID in Overpass Mono with tabular figures.",
+      "**Do** keep the ground Pale Concrete (#f3f4f1) and work areas on white plates with a 1px Kerb Rule border.",
+      "**Do** draw alarm and safe borders as inset rings on white plates."
+    ],
+    "donts": [
+      "**Don't** use a near-black console with a neon accent and grey cards; the shell is reflective green on concrete.",
+      "**Don't** let Sign Green fill the page ground or a body region; it is the shell and the plates only.",
+      "**Don't** introduce hues outside the road palette (no violet: the dashboard's legacy violet alias resolves to Road Ink 2); neutral state uses Muted Tag grey.",
+      "**Don't** set display or sign legends in uppercase except the crash plate and the capture page's big action buttons.",
+      "**Don't** convey hazard, vehicle or alert state with colour alone."
+    ]
+  }
+}
