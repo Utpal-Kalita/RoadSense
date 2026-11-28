@@ -96,7 +96,7 @@ pip install -r requirements.txt
 #   RS_KAFKA_BOOTSTRAP, RS_KAFKA_SECURITY (e.g. SASL_SSL), RS_KAFKA_SASL_MECH, RS_KAFKA_USER, RS_KAFKA_PASSWORD
 #   (and RS_TOPIC_PREFIX if topic names differ). Credentials come from the environment only.
 uvicorn rs.app:app --host 0.0.0.0 --port 8100     # gateway + dashboard + the three consumers
-# open http://localhost:8100 and press "Run simulated trips"
+# open http://localhost:8100 (landing page) or /dashboard and press "Run simulated trips"
 python -m rs.replay rides/sample.jsonl             # replay a recorded or synthetic ride at real speed
 python -m rs.services hazard|driver|crash          # or run each consumer as its own process
 pytest tests                                       # RS_SKIP_KAFKA=1 skips the live-broker test

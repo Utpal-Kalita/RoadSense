@@ -2,7 +2,7 @@
 - POST /ingest        F1: phone capture page posts batches here; produced to raw-telemetry
 - POST /api/cancel/{device_id}   the rider's "I'm OK" button (published as a keyed control message)
 - WS   /ws            live feed of the four topics to the dashboard (F5)
-- GET  /, /capture    dashboard and mobile sensor capture page
+- GET  /, /dashboard, /capture   landing page, live dashboard, mobile sensor capture page
 - POST /api/demo/run  replays SYNTHETIC rides into Kafka (clearly labelled as simulated)
 """
 import asyncio
@@ -232,9 +232,22 @@ async def capture():
     return FileResponse(ROOT / "web" / "capture.html")
 
 
+@app.get("/dashboard")
+async def dashboard():
+    return FileResponse(ROOT / "web" / "dashboard.html")
+
+
 @app.get("/")
 async def index():
-    return FileResponse(ROOT / "web" / "dashboard.html")
+    return FileResponse(ROOT / "web" / "index.html")
+
+
+@app.get("/assets/{name}")
+async def asset(name: str):
+    f = (ROOT / "web" / "assets" / name).resolve()
+    if f.parent != (ROOT / "web" / "assets").resolve() or not f.is_file():
+        raise HTTPException(404)
+    return FileResponse(f)
 
 
 @app.get("/healthz")

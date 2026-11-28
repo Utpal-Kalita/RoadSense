@@ -1,62 +1,124 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>RoadSense capture</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0B0F14">
+<title>RoadSense Capture</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap">
 <style>
-:root{--bg:#0e1116;--panel:#161b22;--line:#262d38;--ink:#e6edf3;--mute:#8b96a5;--acc:#4cc2ff;--ok:#3fb68b;--bad:#ff5d5d}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,sans-serif;padding:16px;max-width:520px;margin-inline:auto}
-h1{font-size:20px;margin:0 0 4px}h1 span{color:var(--acc)}p{color:var(--mute);margin:6px 0 14px}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px}
-button{width:100%;padding:14px;border-radius:12px;border:0;font-size:17px;font-weight:600;background:var(--acc);color:#04202e;cursor:pointer}
-button.stop{background:#2a323e;color:var(--ink)}button.ok{background:var(--ok);color:#04261b}
-.row{display:flex;justify-content:space-between;padding:4px 0;color:var(--mute)}.row b{color:var(--ink)}
-#cancel{display:none;margin-top:10px;background:var(--bad);color:#fff;font-size:20px;padding:18px}
-label{display:block;color:var(--mute);font-size:13px;margin:8px 0 3px}input{width:100%;padding:10px;border-radius:8px;border:1px solid var(--line);background:#0e1116;color:var(--ink);font-size:16px}
-.warn{font-size:13px;color:#f2b84b}
-</style></head><body>
-<h1>Road<span>Sense</span> capture</h1>
-<p>Streams this phone's motion and location to the live dashboard. Anonymous device ID only. A passenger should hold the phone, never the driver.</p>
-<div class="card">
-  <label>Device ID (anonymous)</label><input id="dev">
-  <label>Trip ID</label><input id="trip">
-  <div style="height:10px"></div>
-  <button id="go">Start streaming</button>
-  <div id="cancelWrap"><button id="cancel">I'm OK - cancel alert</button></div>
+:root{--bg:#0B0F14;--card:#141A22;--line:#1F2733;--line2:#2A3442;--ink:#E6EBF2;--ink2:#A9B4C2;--mute:#6B7787;--blue:#3B82F6;--green:#22C55E;--amber:#F59E0B;--red:#EF4444;--mono:'JetBrains Mono',ui-monospace,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased;padding:16px 16px calc(16px + env(safe-area-inset-bottom));max-width:480px;margin-inline:auto;min-height:100vh;display:flex;flex-direction:column;gap:12px}
+.num{font-family:var(--mono);font-variant-numeric:tabular-nums}
+header{display:flex;align-items:center;gap:10px;padding:4px 0 8px}
+header b{font-size:17px;letter-spacing:-.01em}
+.sp{flex:1}
+.chip{display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 10px;border:1px solid var(--line2);border-radius:99px;font-size:12px;color:var(--ink2)}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--mute)}
+.ok .dot{background:var(--green)}.warn .dot{background:var(--amber)}.bad .dot{background:var(--red)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px}
+.checks{display:grid;grid-template-columns:1fr 1fr;gap:0}
+.ck{display:flex;align-items:center;gap:10px;padding:14px;border-bottom:1px solid var(--line)}
+.ck:nth-child(odd){border-right:1px solid var(--line)}
+.ck:nth-last-child(-n+2){border-bottom:0}
+.ck span{font-size:13px;color:var(--ink2)}.ck b{display:block;font-size:13px;font-weight:600;color:var(--ink)}
+.ck .dot{width:9px;height:9px}
+.hero{padding:22px 16px;text-align:center}
+.hero .l{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--mute);font-weight:600}
+.speed{font-size:76px;font-weight:600;letter-spacing:-.04em;line-height:1;margin:8px 0 2px}
+.speed small{font-size:18px;color:var(--mute);font-weight:500;letter-spacing:0;margin-left:4px}
+.row3{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--line);margin-top:18px}
+.row3 div{padding:12px 4px 0}.row3 div+div{border-left:1px solid var(--line)}
+.row3 span{display:block;font-size:11px;color:var(--mute)}.row3 b{font-size:16px;font-weight:600}
+.setup{padding:14px;display:flex;flex-direction:column;gap:10px}
+label{font-size:12px;color:var(--mute);display:block;margin-bottom:4px}
+input{width:100%;height:42px;padding:0 12px;border-radius:8px;border:1px solid var(--line2);background:var(--bg);color:var(--ink);font:14px var(--mono)}
+.sensors{padding:12px 14px;display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.sensors div{text-align:center}.sensors span{display:block;font-size:11px;color:var(--mute)}.sensors b{font-size:14px;font-weight:500}
+.sensors h5{grid-column:1/-1;margin:0;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--mute);font-weight:600;text-align:left}
+.main{margin-top:auto;display:flex;flex-direction:column;gap:10px}
+.big{height:64px;width:100%;border:0;border-radius:14px;font:700 17px Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;cursor:pointer;background:var(--blue);color:#fff}
+.big.stop{background:var(--card);color:var(--ink);border:1px solid var(--line2)}
+.big.sos{background:var(--red);height:84px;font-size:19px;animation:p 1s infinite}
+@keyframes p{50%{box-shadow:0 0 0 8px rgba(239,68,68,.2)}}
+.note{font-size:12px;color:var(--mute);text-align:center;line-height:1.5;margin:0}
+.live .setup{display:none}.idle .sensors,.idle .stopOnly{display:none}
+</style></head><body class="idle">
+<header>
+  <svg width="26" height="26" viewBox="0 0 24 24"><rect width="24" height="24" rx="6" fill="#3B82F6"/><path d="M7 18 10.5 6M17 18 13.5 6" stroke="#fff" stroke-width="2" stroke-linecap="round"/><path d="M12 8v1.5M12 12v1.5M12 16v1.5" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/></svg>
+  <b>RoadSense</b><span class="sp"></span>
+  <span class="chip" id="conn"><span class="dot"></span><span>Not streaming</span></span>
+</header>
+
+<div class="card checks">
+  <div class="ck" id="cGps"><span class="dot"></span><div><b>GPS</b><span>Waiting</span></div></div>
+  <div class="ck" id="cAcc"><span class="dot"></span><div><b>Accelerometer</b><span>Waiting</span></div></div>
+  <div class="ck" id="cGyr"><span class="dot"></span><div><b>Gyroscope</b><span>Waiting</span></div></div>
+  <div class="ck" id="cNet"><span class="dot"></span><div><b>Server</b><span>Checking</span></div></div>
 </div>
-<div class="card">
-  <div class="row"><span>Status</span><b id="st">idle</b></div>
-  <div class="row"><span>Speed</span><b id="sp">-</b></div>
-  <div class="row"><span>Batches sent</span><b id="n">0</b></div>
-  <div class="row"><span>Last round trip</span><b id="rt">-</b></div>
-  <div class="row"><span>Peak this trip</span><b id="pk">-</b></div>
+
+<div class="card hero">
+  <div class="l">Current speed</div>
+  <div class="speed num"><span id="sp">0</span><small>km/h</small></div>
+  <div class="row3">
+    <div><span>Trip time</span><b class="num" id="dur">00:00</b></div>
+    <div><span>Packets sent</span><b class="num" id="n">0</b></div>
+    <div><span>Round trip</span><b class="num" id="rt">—</b></div>
+  </div>
 </div>
-<p class="warn">Needs HTTPS and motion/location permission. On iPhone Safari, tap Start to allow motion access. Detection is rule-based and not certified; do not rely on it for safety.</p>
+
+<div class="card setup">
+  <div><label>Device ID (anonymous)</label><input id="dev" autocomplete="off"></div>
+  <div><label>Trip ID</label><input id="trip" autocomplete="off"></div>
+</div>
+
+<div class="card sensors">
+  <h5>Live sensors · <span class="num" id="tripL" style="text-transform:none;letter-spacing:0"></span></h5>
+  <div><span>ax (g)</span><b class="num" id="ax">0.00</b></div><div><span>ay (g)</span><b class="num" id="ay">0.00</b></div><div><span>az (g)</span><b class="num" id="az">0.00</b></div>
+  <div><span>gx (°/s)</span><b class="num" id="gx">0</b></div><div><span>gy (°/s)</span><b class="num" id="gy">0</b></div><div><span>gz (°/s)</span><b class="num" id="gz">0</b></div>
+  <div><span>|a| (g)</span><b class="num" id="am">0.00</b></div><div><span>Peak (g)</span><b class="num" id="pk">0.00</b></div><div><span>Sample rate</span><b class="num">50 Hz</b></div>
+</div>
+
+<div class="main">
+  <button class="big sos" id="cancel" style="display:none">I'm OK — cancel alert</button>
+  <button class="big" id="go">Start ride</button>
+  <p class="note">Set up before the vehicle moves. A passenger should hold the phone, never the driver.<br>Needs HTTPS and motion + location permission. Rule-based detection, not certified for safety use.</p>
+</div>
+
 <script>
 const $=id=>document.getElementById(id);
+const setCk=(id,cls,txt)=>{const e=$(id);e.className='ck '+cls;e.querySelector('span:last-child').textContent=txt};
 $('dev').value=localStorage.rsdev||('phone-'+Math.random().toString(36).slice(2,6));
 $('trip').value='trip-'+new Date().toISOString().slice(0,16).replace(/[-:T]/g,'');
-let buf=[],last={ax:0,ay:0,az:1,gx:0,gy:0,gz:0},gps={lat:0,lon:0,speed_kmh:0,heading:0,ok:false},timer,wid,run=false,n=0,peak=0;
+let buf=[],last={ax:0,ay:0,az:1,gx:0,gy:0,gz:0},gps={lat:0,lon:0,speed_kmh:0,heading:0,ok:false},timer,wid,run=false,n=0,peak=0,t0=0,gotAcc=false,gotGyr=false,uiT;
+fetch('/healthz').then(r=>setCk('cNet',r.ok?'ok':'bad',r.ok?'Reachable':'Error')).catch(()=>setCk('cNet','bad','Offline'));
 function onMotion(e){const a=e.accelerationIncludingGravity||{},r=e.rotationRate||{};const G=9.80665;
-  const ax=(a.x||0)/G,ay=(a.y||0)/G,az=(a.z||0)/G;
-  last={ax,ay,az,gx:r.alpha||0,gy:r.beta||0,gz:r.gamma||0};
-  if(Math.hypot(ax,ay,az)>3){$('cancel').style.display='block';clearTimeout(window._ct);window._ct=setTimeout(()=>$('cancel').style.display='none',10000)}}
+  if(a.x!=null&&!gotAcc){gotAcc=true;setCk('cAcc','ok','Active')}
+  if(r.alpha!=null&&!gotGyr){gotGyr=true;setCk('cGyr','ok','Active')}
+  last={ax:(a.x||0)/G,ay:(a.y||0)/G,az:(a.z||0)/G,gx:r.alpha||0,gy:r.beta||0,gz:r.gamma||0};
+  if(Math.hypot(last.ax,last.ay,last.az)>3){$('cancel').style.display='block';clearTimeout(window._ct);window._ct=setTimeout(()=>$('cancel').style.display='none',10000)}}
+function conn(cls,t){$('conn').className='chip '+cls;$('conn').lastChild.textContent=t}
 async function start(){
   localStorage.rsdev=$('dev').value;
-  if(typeof DeviceMotionEvent!=='undefined'&&DeviceMotionEvent.requestPermission){const p=await DeviceMotionEvent.requestPermission();if(p!=='granted'){$('st').textContent='motion denied';return}}
+  if(typeof DeviceMotionEvent!=='undefined'&&DeviceMotionEvent.requestPermission){const p=await DeviceMotionEvent.requestPermission();if(p!=='granted'){setCk('cAcc','bad','Denied');return}}
   addEventListener('devicemotion',onMotion);
-  wid=navigator.geolocation.watchPosition(p=>{gps={lat:p.coords.latitude,lon:p.coords.longitude,speed_kmh:(p.coords.speed||0)*3.6,heading:p.coords.heading||0,ok:true};$('sp').textContent=gps.speed_kmh.toFixed(0)+' km/h'},
-    e=>{$('st').textContent='location: '+e.message},{enableHighAccuracy:true,maximumAge:0});
-  run=true;$('go').textContent='Stop';$('go').className='stop';$('st').textContent='streaming';
-  timer=setInterval(()=>{ // 50 Hz sampling
-    const m=Math.hypot(last.ax,last.ay,last.az);peak=Math.max(peak,m);$('pk').textContent=peak.toFixed(2)+' g';
-    buf.push(Object.assign({t:Date.now()},last));
-    if(buf.length>=25)send()},20)}
-async function send(){const samples=buf;buf=[];if(!gps.ok)return;
+  setTimeout(()=>{if(!gotAcc)setCk('cAcc','bad','No data');if(!gotGyr)setCk('cGyr','warn','No data')},3000);
+  setCk('cGps','warn','Acquiring');
+  wid=navigator.geolocation.watchPosition(p=>{gps={lat:p.coords.latitude,lon:p.coords.longitude,speed_kmh:(p.coords.speed||0)*3.6,heading:p.coords.heading||0,ok:true};
+      setCk('cGps','ok','±'+Math.round(p.coords.accuracy)+' m');$('sp').textContent=Math.round(gps.speed_kmh)},
+    e=>setCk('cGps','bad',e.message.slice(0,20)),{enableHighAccuracy:true,maximumAge:0});
+  run=true;t0=Date.now();document.body.className='live';$('tripL').textContent=$('trip').value;
+  $('go').textContent='End trip';$('go').className='big stop';conn('warn','Starting');
+  timer=setInterval(()=>{const m=Math.hypot(last.ax,last.ay,last.az);peak=Math.max(peak,m);buf.push(Object.assign({t:Date.now()},last));if(buf.length>=25)send()},20);
+  uiT=setInterval(()=>{const s=Math.floor((Date.now()-t0)/1000);$('dur').textContent=String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
+    for(const k of['ax','ay','az'])$(k).textContent=last[k].toFixed(2);for(const k of['gx','gy','gz'])$(k).textContent=Math.round(last[k]);
+    $('am').textContent=Math.hypot(last.ax,last.ay,last.az).toFixed(2);$('pk').textContent=peak.toFixed(2)},200)}
+async function send(){const samples=buf;buf=[];if(!gps.ok){conn('warn','Waiting for GPS');return}
   const body={device_id:$('dev').value,trip_id:$('trip').value,sent_at:Date.now(),gps:{lat:gps.lat,lon:gps.lon,speed_kmh:gps.speed_kmh,heading:gps.heading},samples};
-  const t0=performance.now();
+  const t=performance.now();
   try{const r=await fetch('/ingest',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)});
-    $('rt').textContent=Math.round(performance.now()-t0)+' ms';if(r.ok){n++;$('n').textContent=n}}catch(e){$('st').textContent='offline'}}
-function stop(){run=false;clearInterval(timer);removeEventListener('devicemotion',onMotion);navigator.geolocation.clearWatch(wid);$('go').textContent='Start streaming';$('go').className='';$('st').textContent='stopped'}
+    $('rt').textContent=Math.round(performance.now()-t)+' ms';if(r.ok){n++;$('n').textContent=n;conn('ok','Streaming')}else conn('bad','Rejected')}catch(e){conn('bad','Offline')}}
+function stop(){run=false;clearInterval(timer);clearInterval(uiT);removeEventListener('devicemotion',onMotion);navigator.geolocation.clearWatch(wid);
+  document.body.className='idle';$('go').textContent='Start ride';$('go').className='big';conn('','Trip ended')}
 $('go').onclick=()=>run?stop():start();
-$('cancel').onclick=async()=>{await fetch('/api/cancel/'+encodeURIComponent($('dev').value),{method:'POST'});$('cancel').style.display='none';$('st').textContent='cancel sent'};
+$('cancel').onclick=async()=>{await fetch('/api/cancel/'+encodeURIComponent($('dev').value),{method:'POST'});$('cancel').style.display='none';conn('ok','Cancel sent')};
 </script></body></html>

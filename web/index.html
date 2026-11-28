@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RoadSense</title>
+<meta name="description" content="Turn any smartphone in a moving vehicle into a live road-safety sensor: crowdsourced hazard map, fair driver scoring and crash alerts over Kafka.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+:root{--bg:#0B0F14;--card:#141A22;--card2:#10151C;--line:#1F2733;--line2:#2A3442;--ink:#E6EBF2;--ink2:#A9B4C2;--mute:#6B7787;--blue:#3B82F6;--green:#22C55E;--amber:#F59E0B;--red:#EF4444;--violet:#A78BFA;--mono:'JetBrains Mono',ui-monospace,monospace}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:inherit;text-decoration:none}
+.w{max-width:1160px;margin:0 auto;padding:0 24px}
+.num,.mono{font-family:var(--mono)}
+/* nav */
+nav.top{position:sticky;top:0;z-index:50;background:rgba(11,15,20,.82);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+nav.top .w{display:flex;align-items:center;gap:28px;height:60px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:16px}
+nav.top .links{display:flex;gap:24px;font-size:14px;color:var(--ink2)}
+nav.top .links a:hover{color:var(--ink)}
+.sp{flex:1}
+.btn{display:inline-flex;align-items:center;gap:8px;height:42px;padding:0 18px;border-radius:10px;font-weight:600;font-size:14px;border:1px solid var(--line2);background:var(--card)}
+.btn:hover{border-color:var(--ink2)}
+.btn.pri{background:var(--blue);border-color:var(--blue);color:#fff}
+.btn.pri:hover{background:#2f6fe0}
+.btn.lg{height:50px;padding:0 24px;font-size:15px}
+/* hero */
+.hero{position:relative;padding:96px 0 40px;text-align:center}
+.hero:before{content:"";position:absolute;inset:0;background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:56px 56px;mask-image:radial-gradient(ellipse 60% 55% at 50% 30%,#000 30%,transparent 75%);opacity:.55;pointer-events:none}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;height:30px;padding:0 12px;border:1px solid var(--line2);border-radius:99px;font-size:13px;color:var(--ink2);background:var(--card2);position:relative}
+.eyebrow i{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 0 3px rgba(34,197,94,.18)}
+h1{font-size:clamp(40px,6.4vw,76px);line-height:1.02;letter-spacing:-.04em;font-weight:800;margin:22px auto 20px;max-width:900px;position:relative}
+h1 em{font-style:normal;color:var(--blue)}
+.lede{font-size:clamp(17px,2vw,20px);color:var(--ink2);max-width:680px;margin:0 auto 32px;position:relative}
+.cta{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;position:relative}
+.shot{position:relative;margin:64px auto 0;max-width:1100px;border-radius:16px;border:1px solid var(--line2);overflow:hidden;box-shadow:0 40px 120px -30px rgba(59,130,246,.35),0 0 0 1px rgba(255,255,255,.02)}
+.shot img{display:block;width:100%;height:auto}
+.shot .bar{display:flex;gap:6px;padding:10px 14px;background:var(--card);border-bottom:1px solid var(--line)}
+.shot .bar i{width:10px;height:10px;border-radius:50%;background:var(--line2)}
+/* stats strip */
+.strip{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--line);border-radius:14px;margin:72px 0 0;background:var(--card2)}
+.strip div{padding:22px 24px}.strip div+div{border-left:1px solid var(--line)}
+.strip b{display:block;font-size:30px;font-weight:700;letter-spacing:-.02em}
+.strip span{font-size:13px;color:var(--mute)}
+/* sections */
+section{padding:112px 0 0}
+.kick{font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--blue);margin-bottom:14px}
+h2{font-size:clamp(30px,4vw,46px);line-height:1.08;letter-spacing:-.03em;font-weight:700;margin:0 0 18px;max-width:760px}
+.sub{color:var(--ink2);font-size:18px;max-width:640px;margin:0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px}
+/* problem */
+.prob{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:48px}
+.prob .card{padding:26px}
+.prob h4{margin:14px 0 6px;font-size:18px}.prob p{margin:0;color:var(--ink2);font-size:15px}
+.ic{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center}
+.ic svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+/* pillars */
+.pillar{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:center;margin-top:72px}
+.pillar.rev .txt{order:2}
+.pillar h3{font-size:30px;letter-spacing:-.02em;margin:10px 0 14px;line-height:1.15}
+.pillar p{color:var(--ink2);margin:0 0 18px}
+.pillar ul{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:10px}
+.pillar li{display:flex;gap:10px;color:var(--ink2);font-size:15px}
+.pillar li:before{content:"";flex:none;width:6px;height:6px;border-radius:50%;margin-top:9px;background:var(--blue)}
+.tag{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 10px;border-radius:99px;font-size:12px;font-weight:600}
+.t-amber{background:rgba(245,158,11,.14);color:#FBBF4C}.t-green{background:rgba(34,197,94,.14);color:#4ADE80}.t-red{background:rgba(239,68,68,.14);color:#F87171}.t-blue{background:rgba(59,130,246,.14);color:#93B9FB}
+.vis{padding:28px;min-height:320px;display:flex;flex-direction:column;justify-content:center;gap:14px}
+/* hazard confirmation visual */
+.road{position:relative;height:120px;border-radius:12px;background:#0d1218;border:1px solid var(--line);overflow:hidden}
+.road:before{content:"";position:absolute;left:0;right:0;top:50%;border-top:2px dashed #2A3442}
+.trip{position:absolute;left:0;right:0;height:3px;border-radius:2px;background:var(--blue);opacity:.55}
+.pin{position:absolute;top:50%;left:58%;width:22px;height:22px;margin:-11px;border-radius:50%;border:3px solid #0B0F14;animation:conf 6s infinite}
+@keyframes conf{0%,30%{background:var(--amber);box-shadow:0 0 0 2px var(--amber)}45%,100%{background:var(--red);box-shadow:0 0 0 2px var(--red),0 0 0 10px rgba(239,68,68,.18)}}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.steps div{padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--card2);font-size:13px;color:var(--ink2)}
+.steps b{display:block;font-size:13px;color:var(--ink);margin-bottom:2px}
+/* score compare */
+.cmp{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.cmp>div{padding:20px;border-radius:12px;border:1px solid var(--line);background:var(--card2)}
+.cmp>div.ok{border-color:#1d4a2e;background:rgba(34,197,94,.05)}
+.cmp b{display:block;margin:10px 0 4px;font-size:15px}
+.cmp span{font-size:13px;color:var(--mute)}
+.cmp .d{font:700 40px var(--mono);margin-top:8px;letter-spacing:-.03em}
+.ev{display:grid;grid-template-columns:70px 1fr auto;gap:10px;padding:10px 0;border-bottom:1px dashed var(--line);font-size:14px}
+.ev:last-child{border:0}
+/* sos */
+.sos{border-color:var(--red)!important;background:linear-gradient(0deg,rgba(239,68,68,.07),rgba(239,68,68,.07)),var(--card)!important}
+.cd{display:flex;align-items:center;gap:22px}
+.ring{position:relative;width:110px;height:110px;flex:none}
+.ring svg{transform:rotate(-90deg)}
+.ring circle.a{animation:cnt 10s linear infinite}
+@keyframes cnt{from{stroke-dashoffset:0}to{stroke-dashoffset:314}}
+.ring b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:600 34px var(--mono)}
+.sosk{font-size:12px;font-weight:700;letter-spacing:.14em;color:var(--red);text-transform:uppercase}
+.sosh{font-size:28px;font-weight:800;letter-spacing:-.02em;margin:4px 0 8px}
+.kv{display:grid;grid-template-columns:auto auto;gap:4px 24px;font-size:14px}
+.kv span{color:var(--mute)}
+/* pipeline */
+.pipe{margin-top:48px;padding:32px;overflow-x:auto}
+.flow{display:grid;grid-template-columns:auto 40px auto 40px auto 40px auto 40px auto;align-items:center;min-width:900px}
+.node{padding:14px 16px;border-radius:12px;border:1px solid var(--line2);background:var(--card2);font-size:13px;text-align:center}
+.node b{display:block;font-size:14px}
+.node.k{border-color:rgba(59,130,246,.5);background:rgba(59,130,246,.07)}
+.node.k b{font-family:var(--mono);font-weight:500;color:#93B9FB}
+.arr{height:2px;background:linear-gradient(90deg,var(--line2),var(--blue));position:relative}
+.arr:after{content:"";position:absolute;right:-1px;top:-4px;border:5px solid transparent;border-left-color:var(--blue)}
+.col{display:flex;flex-direction:column;gap:10px}
+.facts{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:16px}
+.facts .card{padding:22px}
+.facts h4{margin:0 0 6px;font-size:16px}.facts p{margin:0;color:var(--ink2);font-size:14px}
+/* rules table */
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--mute);font-weight:600;padding:14px 20px;border-bottom:1px solid var(--line)}
+td{padding:14px 20px;border-bottom:1px solid var(--line);color:var(--ink2);vertical-align:top}
+td:first-child{color:var(--ink);font-weight:600;white-space:nowrap}
+tr:last-child td{border:0}
+/* phone */
+.phone{width:280px;margin:0 auto;border-radius:36px;border:8px solid #1a212b;overflow:hidden;box-shadow:0 30px 80px -20px rgba(0,0,0,.7)}
+.phone img{display:block;width:100%}
+/* honest */
+.honest{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:40px}
+.honest .card{padding:26px}
+.honest h4{margin:0 0 12px;font-size:16px;display:flex;align-items:center;gap:8px}
+.honest ul{margin:0;padding-left:18px;color:var(--ink2);font-size:14px;display:flex;flex-direction:column;gap:6px}
+/* final cta */
+.final{margin:120px 0 0;padding:72px 32px;text-align:center;border-radius:20px;border:1px solid var(--line2);background:radial-gradient(ellipse at top,rgba(59,130,246,.18),transparent 60%),var(--card)}
+.final h2{margin:0 auto 14px}
+footer{padding:48px 0;color:var(--mute);font-size:13px}
+footer .w{display:flex;gap:16px;flex-wrap:wrap;align-items:center;border-top:1px solid var(--line);padding-top:28px}
+.reveal{opacity:0;transform:translateY(16px);transition:opacity .6s ease,transform .6s ease}
+.reveal.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}.pin,.ring circle.a{animation:none}}
+@media(max-width:900px){
+  nav.top .links{display:none}
+  .prob,.facts,.honest{grid-template-columns:1fr}
+  .pillar{grid-template-columns:1fr;gap:28px}.pillar.rev .txt{order:0}
+  .strip{grid-template-columns:1fr 1fr}.strip div:nth-child(3){border-left:0}.strip div:nth-child(n+3){border-top:1px solid var(--line)}
+  .w{padding:0 16px}.hero{padding-top:64px}section{padding-top:80px}
+  .cmp,.steps{grid-template-columns:1fr}
+  td:first-child{white-space:normal}
+}
+</style></head><body>
+
+<nav class="top"><div class="w">
+  <a class="brand" href="#"><svg width="26" height="26" viewBox="0 0 24 24"><rect width="24" height="24" rx="6" fill="#3B82F6"/><path d="M7 18 10.5 6M17 18 13.5 6" stroke="#fff" stroke-width="2" stroke-linecap="round"/><path d="M12 8v1.5M12 12v1.5M12 16v1.5" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/></svg>RoadSense</a>
+  <div class="links"><a href="#how">How it works</a><a href="#features">Features</a><a href="#pipeline">Architecture</a><a href="#rules">Detection rules</a><a href="#honest">Status</a></div>
+  <span class="sp"></span>
+  <a class="btn pri" href="/dashboard">Open live dashboard →</a>
+</div></nav>
+
+<header class="hero"><div class="w">
+  <span class="eyebrow"><i></i>Configure 2026 · Real-time mobility on Kafka</span>
+  <h1>Every phone in a car is a <em>road-safety sensor</em>.</h1>
+  <p class="lede">RoadSense streams a phone's accelerometer, gyroscope and GPS through Kafka and turns it into three live services: a crowdsourced pothole map, a driver score that doesn't blame drivers for bad roads, and crash detection with a 10-second "I'm OK".</p>
+  <div class="cta"><a class="btn pri lg" href="/dashboard">See it live</a><a class="btn lg" href="/capture">Stream from your phone</a></div>
+  <div class="shot reveal"><div class="bar"><i></i><i></i><i></i></div><img src="/assets/dashboard-overview.png" alt="RoadSense fleet dashboard showing live vehicles, confirmed hazards on a map and an activity feed" width="1440" height="900"></div>
+  <div class="strip reveal">
+    <div><b class="num">1</b><span>sensor stream, no extra hardware</span></div>
+    <div><b class="num">3</b><span>independent Kafka consumer services</span></div>
+    <div><b class="num">50 Hz</b><span>motion sampling, 500 ms batches</span></div>
+    <div><b class="num">10 s</b><span>window to cancel a crash alert</span></div>
+  </div>
+</div></header>
+
+<section id="problem"><div class="w">
+  <div class="kick">The problem</div>
+  <h2>Roads are dangerous, and the data to fix them already rides in every car.</h2>
+  <p class="sub">Fleets and cities learn about road damage late, score drivers without context, and find out about crashes from phone calls. The sensors to fix all three are already in everyone's pocket.</p>
+  <div class="prob">
+    <div class="card reveal"><div class="ic t-amber"><svg viewBox="0 0 24 24"><path d="M12 3 2 20h20z"/><path d="M12 10v4M12 17v.5"/></svg></div><h4>Hazards go unreported</h4><p>Potholes and unmarked speed breakers are found by complaints, if at all. Road surveys are slow and expensive.</p></div>
+    <div class="card reveal"><div class="ic t-red"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 12 16 8"/></svg></div><h4>Driver scores lack context</h4><p>Telematics penalises every hard brake, even when the driver was braking for a hole in the road. Good drivers get punished for bad roads.</p></div>
+    <div class="card reveal"><div class="ic t-blue"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z"/><path d="M12 8v5M12 16v.5"/></svg></div><h4>Crashes are found late</h4><p>Most vehicles have no crash detection. When something happens, every second before someone notices matters.</p></div>
+  </div>
+</div></section>
+
+<section id="how"><div class="w">
+  <div class="kick">How it works</div>
+  <h2>One stream in. Three answers out. In real time.</h2>
+  <p class="sub">A passenger opens a web page and taps Start. Every half second the phone sends 25 motion samples plus GPS. Three services read the same Kafka topic independently and publish what they find.</p>
+  <div class="card pipe reveal" id="pipeline">
+    <div class="flow">
+      <div class="node"><b>Phone</b>capture page<br><span class="mono" style="color:var(--mute)">50 Hz · GPS</span></div><div class="arr"></div>
+      <div class="node"><b>Gateway</b>/ingest<br><span class="mono" style="color:var(--mute)">FastAPI</span></div><div class="arr"></div>
+      <div class="node k"><b>raw-telemetry</b>key: device_id</div><div class="arr"></div>
+      <div class="col"><div class="node"><b>hazard-detector</b></div><div class="node"><b>driver-scorer</b></div><div class="node"><b>crash-detector</b></div></div><div class="arr"></div>
+      <div class="col"><div class="node k"><b>road-hazards</b></div><div class="node k"><b>trip-scores</b></div><div class="node k"><b>sos-alerts</b></div></div>
+    </div>
+    <p style="color:var(--mute);font-size:13px;margin:22px 0 0">All three output topics stream to the dashboard over a WebSocket. The driver scorer also reads <span class="mono">road-hazards</span>, which is how it knows a brake was for a pothole.</p>
+  </div>
+  <div class="facts">
+    <div class="card reveal"><h4>Orientation-free</h4><p>Gravity is estimated continuously, so the phone can sit in any pocket, mount or hand.</p></div>
+    <div class="card reveal"><h4>Traceable</h4><p>Every message carries device, trip and timestamp, so any alert traces back to the raw readings.</p></div>
+    <div class="card reveal"><h4>Privacy first</h4><p>Only an anonymous device ID is stored. No accounts, no names, no phone numbers.</p></div>
+  </div>
+</div></section>
+
+<section id="features"><div class="w">
+  <div class="kick">Features</div>
+  <h2>Three pillars of road safety.</h2>
+
+  <div class="pillar reveal">
+    <div class="txt"><span class="tag t-amber">01 · Hazard map</span><h3>Potholes confirmed by the crowd, not by a guess.</h3>
+      <p>A single bump is only a candidate. RoadSense marks a hazard confirmed only when several different trips feel it at the same spot.</p>
+      <ul><li>Dip then spike within 250 ms is a pothole; slower rise and fall is a speed breaker</li><li>Hits within 15 m merge; confirmed at 3+ hits from 2+ distinct trips</li><li>Confidence = passes with a hit ÷ all passes, so a fixed pothole fades out</li><li>3+ hard brakes at one spot with no known hazard creates a new "repeat-braking" candidate</li></ul></div>
+    <div class="card vis">
+      <div class="road"><div class="trip" style="top:30%"></div><div class="trip" style="top:44%;opacity:.4"></div><div class="trip" style="top:62%;opacity:.3"></div><div class="pin"></div></div>
+      <div class="steps"><div><b>Trip 1</b>Bump felt → <span style="color:var(--amber)">candidate</span></div><div><b>Trip 2</b>Same spot, new trip</div><div><b>Trip 3</b>3 hits, 2+ trips → <span style="color:var(--red)">confirmed</span></div></div>
+    </div>
+  </div>
+
+  <div class="pillar rev reveal">
+    <div class="txt"><span class="tag t-green">02 · Fair driver score</span><h3>Braking for a pothole is good driving, not bad driving.</h3>
+      <p>Every trip starts at 100. Harsh braking, acceleration, sharp cornering and speeding cost fixed points, except when the road explains it.</p>
+      <ul><li>A hard brake within 40 m before a confirmed hazard ahead costs nothing</li><li>It's tagged "braked for hazard" so a fleet manager sees why</li><li>The forward axis is learned from GPS speed changes, so the phone can face any direction</li></ul></div>
+    <div class="card vis">
+      <div class="cmp">
+        <div><span class="tag t-red">Penalised</span><b>Harsh braking</b><span>No known hazard ahead</span><div class="d" style="color:var(--red)">−5</div></div>
+        <div class="ok"><span class="tag t-green">Context-aware</span><b>Braked for confirmed pothole</b><span>Hazard 40 m ahead</span><div class="d" style="color:var(--green)">0</div></div>
+      </div>
+      <div>
+        <div class="ev"><span class="mono" style="color:var(--mute)">12:43:01</span><span>Harsh braking</span><b class="mono" style="color:var(--red)">−5 pts</b></div>
+        <div class="ev"><span class="mono" style="color:var(--mute)">12:43:22</span><span>Braked for confirmed hazard</span><b class="mono" style="color:var(--green)">0 pts</b></div>
+        <div class="ev"><span class="mono" style="color:var(--mute)">12:44:10</span><span>Sharp cornering</span><b class="mono" style="color:var(--red)">−4 pts</b></div>
+      </div>
+      <span style="font-size:12px;color:var(--mute)">Illustrative timeline</span>
+    </div>
+  </div>
+
+  <div class="pillar reveal">
+    <div class="txt"><span class="tag t-red">03 · Crash detection</span><h3>An impact, then stillness, then ten seconds to say "I'm OK".</h3>
+      <p>A spike above 3 g followed by the vehicle coming to rest raises a pending alert on the dashboard. The rider has 10 seconds to cancel from the phone.</p>
+      <ul><li>Tells a moving-vehicle impact apart from an impact at standstill</li><li>A phone dropped while walking, or inside a moving car, raises nothing</li><li>Simulation only: alerts are shown on the dashboard and never sent to emergency services</li></ul></div>
+    <div class="card vis sos">
+      <div class="cd">
+        <div class="ring"><svg width="110" height="110"><circle cx="55" cy="55" r="50" stroke="#3a1b1b" stroke-width="8" fill="none"/><circle class="a" cx="55" cy="55" r="50" stroke="#EF4444" stroke-width="8" fill="none" stroke-linecap="round" stroke-dasharray="314"/></svg><b id="cdn">10</b></div>
+        <div><div class="sosk">● Awaiting confirmation</div><div class="sosh">CRASH DETECTED</div>
+          <div class="kv"><span>Vehicle</span><span>Peak</span><b class="mono">sim-crash</b><b class="mono">3.8 g</b></div></div>
+      </div>
+      <div style="display:flex;gap:10px"><span class="btn" style="background:var(--green);border-color:var(--green);color:#052e15">Mark driver safe</span><span class="btn">View location</span></div>
+      <span style="font-size:12px;color:var(--mute)">Illustrative · values come from the simulated crash scenario</span>
+    </div>
+  </div>
+
+  <div class="pillar rev reveal">
+    <div class="txt"><span class="tag t-blue">04 · Capture app</span><h3>No app store. No hardware. Just a link.</h3>
+      <p>The capture page runs in a phone browser. Set it up before the vehicle moves: it shows GPS, accelerometer and gyroscope status, speed, trip time and packets sent, then stays out of the way.</p>
+      <ul><li>One big Start Ride button, one big End Trip button</li><li>A passenger holds the phone, never the driver</li><li>Needs HTTPS and motion + location permission</li></ul></div>
+    <div class="phone"><img src="/assets/capture.png" alt="RoadSense capture page on a phone with sensor status and a Start Ride button" width="390" height="844"></div>
+  </div>
+</div></section>
+
+<section id="rules"><div class="w">
+  <div class="kick">Under the hood</div>
+  <h2>Transparent rules you can read.</h2>
+  <p class="sub">Every decision comes from a fixed, documented threshold. No black box: a judge, a fleet manager or a driver can see exactly why something fired.</p>
+  <div class="card reveal" style="margin-top:40px;overflow-x:auto"><table>
+    <thead><tr><th>Feature</th><th>Rule</th></tr></thead><tbody>
+    <tr><td>Hazard candidate</td><td>1 s window every 200 ms: vertical swing above 0.6 g at more than 10 km/h</td></tr>
+    <tr><td>Hazard confirmed</td><td>3+ hits from 2+ distinct trips within 15 m. Confidence shown after 5 passes</td></tr>
+    <tr><td>Harsh braking</td><td>Forward deceleration above 0.4 g for 300 ms, or GPS speed drop above 12 km/h in 1 s · −5</td></tr>
+    <tr><td>Harsh acceleration</td><td>Forward acceleration above 0.35 g for 300 ms · −3</td></tr>
+    <tr><td>Sharp cornering</td><td>Lateral above 0.4 g, or yaw above 30°/s when faster than 20 km/h · −4</td></tr>
+    <tr><td>Speeding</td><td>Above 50 km/h (configurable) for more than 10 s · −2 per 10 s</td></tr>
+    <tr><td>Context rule</td><td>Harsh brake within 40 m before a confirmed hazard ahead · 0, tagged "braked for hazard"</td></tr>
+    <tr><td>Crash</td><td>Above 3 g, then within 10 s speed under 3 km/h and about 1 s of stillness → pending; raised after 10 s unless cancelled</td></tr>
+  </tbody></table></div>
+</div></section>
+
+<section id="honest"><div class="w">
+  <div class="kick">Status</div>
+  <h2>What exists today, and what doesn't.</h2>
+  <p class="sub">We'd rather show you a real prototype with clear limits than a polished claim.</p>
+  <div class="honest">
+    <div class="card reveal"><h4><span class="tag t-green">Working</span></h4><ul>
+      <li>Local pipeline on Apache Kafka with three independent consumer services</li>
+      <li>Live fleet dashboard: map, hazards, driver safety, crash alerts, latency</li>
+      <li>Phone capture page streaming real sensor data</li>
+      <li>Tests on simulated rides with known injected events</li></ul></div>
+    <div class="card reveal"><h4><span class="tag t-amber">Limits</span></h4><ul>
+      <li>Demo rides are synthetic and labelled as simulated in the UI</li>
+      <li>Rule-based fixed thresholds, not machine learning; not validated on real roads</li>
+      <li>A phone dropped while stopped looks like an impact; alerts are never sent outside the dashboard</li>
+      <li>Hosting on Condense managed Kafka is planned, not done yet</li></ul></div>
+  </div>
+
+  <div class="final reveal">
+    <h2>Watch a pothole get confirmed, live.</h2>
+    <p class="sub" style="margin:0 auto 28px">Open the dashboard, press <b>Run simulated trips</b>, and watch four trips pass the same road. The hazard turns from amber to red, and the driver who brakes for it keeps their score.</p>
+    <div class="cta"><a class="btn pri lg" href="/dashboard">Open live dashboard</a><a class="btn lg" href="/capture">Open capture page</a></div>
+  </div>
+</div></section>
+
+<footer><div class="w"><b style="color:var(--ink2)">RoadSense</b><span>Configure 2026 · Condense × Bosch MPS · Team CFG-94EE</span><span class="sp"></span><span>Not a certified safety product. Map data © OpenStreetMap contributors.</span></div></footer>
+
+<script>
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.12});
+document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+let c=10;setInterval(()=>{c=c<=1?10:c-1;document.getElementById('cdn').textContent=c},1000);
+</script>
+</body></html>
