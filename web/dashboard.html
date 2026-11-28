@@ -103,7 +103,7 @@ tbody tr{cursor:pointer}tbody tr:hover td{background:#f6f8f5}
 .drawer.on{transform:none}
 .livemap:has(.drawer.on) .toolbar{right:362px}
 .tg.on i{box-shadow:0 0 0 1.5px #fff}
-.tg:not(.on){background:transparent;border-style:dashed;color:var(--mute)}
+#filters .tg:not(.on){background:transparent;border-style:dashed;color:var(--mute)}
 .drawer .ch button{border:0;background:none;color:var(--mute);font-size:22px;line-height:1;padding:4px 6px;cursor:pointer;border-radius:4px}
 .kv{display:grid;grid-template-columns:124px 1fr;font-size:14px}
 .kv div{padding:9px 0;border-bottom:1px solid var(--rule)}
@@ -182,7 +182,7 @@ tbody tr{cursor:pointer}tbody tr:hover td{background:#f6f8f5}
   .side{flex-direction:row;overflow-x:auto;padding:8px 16px}
   .side h6,.side .note,.demo{display:none}.nav{width:auto;white-space:nowrap}
   main{padding:16px}.drivers{grid-template-columns:1fr}
-  #upd,.chip:has(#upd){display:none}.chip{height:26px;font-size:12px}
+  #mode,#bus{max-width:46vw;overflow:hidden;text-overflow:ellipsis}.chip{height:26px;font-size:12px}
   #trips th:nth-child(2),#trips td:nth-child(2),#trips th:nth-child(4),#trips td:nth-child(4),#trips th:nth-child(5),#trips td:nth-child(5){display:none}
   #trips td,#trips th{padding:10px 12px}.sosGrid{grid-template-columns:repeat(2,auto)}
   .kpi .v{font-size:32px}.drawer{width:100%}.callout{flex-direction:column}
