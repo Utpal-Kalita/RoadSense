@@ -1,2 +1,18 @@
-{ "name": "roadsense-cf", "private": true, "type": "module",
-  "devDependencies": { "wrangler": "^4", "typescript": "^5", "@cloudflare/workers-types": "^4", "tsx": "^4" } }
+{
+  "name": "roadsense-cf",
+  "private": true,
+  "type": "module",
+  "devDependencies": {
+    "wrangler": "^4",
+    "typescript": "^5",
+    "@cloudflare/workers-types": "^4",
+    "tsx": "^4"
+  },
+  "scripts": {
+    "assets": "python3 scripts/build_assets.py",
+    "typecheck": "tsc",
+    "parity": "python3 test/golden.py > /tmp/golden.json && tsx test/parity.ts > /tmp/ts.json && python3 scripts/compare.py /tmp/golden.json /tmp/ts.json",
+    "build": "npm run assets && npm run typecheck",
+    "deploy": "npm run build && wrangler deploy"
+  }
+}
