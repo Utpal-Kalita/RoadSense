@@ -1,7 +1,7 @@
 # RoadSense
 
 Turn any smartphone in a moving vehicle into a live road-safety sensor. One stream of accelerometer,
-gyroscope and GPS data goes through Kafka (built for Condense managed Kafka) and powers:
+gyroscope and GPS data goes through an event bus (Kafka when run against a broker, designed for Condense managed Kafka; the hosted demo uses an in-memory bus) and powers:
 
 1. a crowdsourced **road-hazard map** (candidate, then confirmed when several trips agree),
 2. a per-trip **driver safety score** that does not blame drivers for potholes,
@@ -12,9 +12,9 @@ Built for Configure 2026 (Condense x Bosch MPS), team CFG-94EE.
 ## Build status and disclosure (as of Nov 28, 2026)
 
 - **Local prototype, written Nov 27 (before the Configure build window opened Nov 28 00:00).** The code in this repo is that prototype. It runs against a local Apache Kafka 3.9 broker and has local tests (`tests/test_rs.py`) on simulated rides only.
-- **Condense deployment: not done yet.** No pipeline has been created in the Condense workspace at the time of this commit. Per the organizers' ruling, the backend is to be rebuilt on Condense inside the window with the prototype and its dates disclosed; that work is pending.
+- **Condense deployment: not completed.** Workspace access arrived late on 28 Nov. The Kafka SASL login was rejected and the connector deployment (`roadsense-scorer`) is in an error state. No Kafka broker or Condense pipeline is running for this project. The hosted demo uses an in-memory event bus with the same event flow (source in `cloudflare/`). An organizer replied on Discord (28 Nov, 9:39 PM IST) that a rebuild on Condense and a fully disclosed restart were allowed; that is a Discord clarification, not a guarantee of eligibility.
 - The original product requirements are in `docs/PRD.txt` (unmodified, dated Nov 27). It describes the target; this README describes what exists.
-- Repo is private during the build.
+- Hosted demo (synthetic rides, free tier, no uptime promise): https://roadsense.roadsense-demo.workers.dev . It runs on an in-memory bus, not Kafka. Backup: https://roadsense-demo.onrender.com .
 
 ## Honest status
 
