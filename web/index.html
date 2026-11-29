@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>RoadSense: road-safety telematics from any phone in a car</title>
-<meta name="description" content="A phone's motion and GPS stream through Kafka into a live pothole map, a driver score that knows the road, and crash alerts with a 10 second cancel.">
+<meta name="description" content="A phone's motion and GPS stream into a live pothole map (simulated rides in this demo), a driver score that knows the road, and crash alerts with a 10 second cancel.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="RoadSense: road-safety telematics from any phone in a car">
 <meta property="og:description" content="A live pothole map, a fair driver score and crash alerts, all from one phone sensor stream.">
@@ -145,7 +145,7 @@ footer .sp { flex: 1; }
 <header class="top">
   <div class="wrap">
     <a class="logo" href="#top"><svg width="30" height="30" viewBox="0 0 28 28" aria-hidden="true"><rect x="1" y="1" width="26" height="26" rx="5" fill="#fff"/><rect x="3.5" y="3.5" width="21" height="21" rx="3" fill="#00664f"/><path d="M9 21 12.2 7M19 21 15.8 7" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/><path d="M14 9v2M14 13.5v2M14 18v2" stroke="#f2a900" stroke-width="2" stroke-linecap="round"/></svg>RoadSense</a>
-    <nav aria-label="Sections"><a href="#hazards">Hazards</a><a href="#score">Scores</a><a href="#crash">Crash alerts</a><a href="#pipeline">Kafka</a><a href="#status">Status</a></nav>
+    <nav aria-label="Sections"><a href="#hazards">Hazards</a><a href="#score">Scores</a><a href="#crash">Crash alerts</a><a href="#pipeline">Pipeline</a><a href="#status">Status</a></nav>
     <span class="sp"></span>
     <a class="btn" href="/dashboard">Open the live dashboard</a>
   </div>
@@ -166,7 +166,7 @@ footer .sp { flex: 1; }
         <div class="posts" aria-hidden="true"><i></i><i></i></div>
       </div>
       <div class="hero__foot">
-        <p class="lead">A passenger's phone streams accelerometer, gyroscope and GPS at 50&nbsp;Hz through Kafka. Three services read that one stream and turn it into a live fleet dashboard.</p>
+        <p class="lead">A passenger's phone streams accelerometer, gyroscope and GPS at 50&nbsp;Hz into one event stream (Kafka when run against a broker; this hosted demo uses an in-memory bus). Three services read that one stream and turn it into a live fleet dashboard.</p>
         <div class="btns"><a class="btn btn--go btn--lg" href="/dashboard">Open the live dashboard</a><a class="btn btn--lg" href="/capture">Stream from a phone</a></div>
       </div>
       <figure class="shot" style="margin-inline:0"><img src="/assets/shot-dashboard.png" width="1440" height="900" alt="The RoadSense dashboard: three simulated vehicles on a map of central Delhi, a confirmed hazard triangle, live activity feed and recent trips"></figure>
@@ -240,7 +240,7 @@ footer .sp { flex: 1; }
 
   <section id="pipeline">
     <div class="wrap">
-      <h2>One Kafka topic, three services</h2>
+      <h2>One telemetry stream, three services</h2>
       <p class="lead" style="margin-top:20px">The gateway writes every 500&nbsp;ms batch to raw-telemetry. Three consumer groups read it independently and publish to their own topics, which stream to the dashboard.</p>
       <div class="hw" role="img" aria-label="Phone to gateway to the raw-telemetry topic, then three exits: hazard detector to road-hazards, driver scorer to trip-scores, crash detector to sos-alerts, all feeding the dashboard">
         <svg viewBox="0 0 1120 300" aria-hidden="true" font-family="Overpass, sans-serif">
@@ -257,7 +257,7 @@ footer .sp { flex: 1; }
             <rect x="760" y="208" width="150" height="40" rx="6" fill="#00664f"/><text x="835" y="233" fill="#fff" text-anchor="middle">Crash detector</text>
           </g>
           <g font-size="14" font-family="Overpass Mono, monospace" fill="#18201c"><text x="930" y="52">road-hazards</text><text x="930" y="142">trip-scores</text><text x="930" y="232">sos-alerts</text></g>
-          <text x="20" y="290" font-size="13" fill="#5f6b64">Built and tested on Apache Kafka 3.9. Hosting on Condense managed Kafka is planned.</text>
+          <text x="20" y="290" font-size="13" fill="#5f6b64">Tested locally on Apache Kafka 3.9. Not running on Condense; this hosted demo uses an in-memory bus.</text>
         </svg>
       </div>
     </div>
