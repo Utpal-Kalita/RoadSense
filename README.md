@@ -168,3 +168,5 @@ confirmation rules, the braked-for-hazard rule, repeated-braking reverse link, c
 5 s, no alert for a walking phone drop, handling shakes, a drop inside a moving car, hard braking or normal rides,
 the alert kind (vehicle impact vs standstill drop), the two known limits above, and an end-to-end run through a real Kafka
 broker with latency measured at the dashboard.
+
+The end-to-end test needs a local Kafka broker. Without one it fails; the other 20 tests pass without Kafka (checked Nov 29: 20 passed, 1 failed for no broker).
