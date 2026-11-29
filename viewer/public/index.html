@@ -1,0 +1,26 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RoadSense: Condense output view (synthetic)</title>
+<style>body{font:15px system-ui,sans-serif;margin:0;background:#0b1220;color:#e2e8f0}main{max-width:1100px;margin:auto;padding:24px}
+h1{font-size:24px;margin:0 0 6px}.b{background:#78350f;color:#fde68a;padding:10px 14px;border-radius:8px;margin:12px 0}
+.grid{display:grid;grid-template-columns:1fr;gap:16px}.c{background:#111c33;border-radius:10px;padding:14px;min-width:0;overflow-x:auto}
+h2{font-size:16px;margin:0 0 8px}table{width:100%;min-width:300px;border-collapse:collapse;font-size:12.5px}td,th{white-space:nowrap;padding:4px 6px;border-bottom:1px solid #1e2b4a;text-align:left;vertical-align:top}
+.m{color:#94a3b8;font-size:13px}code{color:#7dd3fc}</style></head><body><main>
+<h1>RoadSense: records read from Condense topics</h1>
+<div class="m">Team CFG-94EE. Every record below is SYNTHETIC. Rules are fixed thresholds, not AI/ML. Alerts are dashboard records only; nothing is sent to anyone.</div>
+<div class="b" id="meta">Loading...</div>
+<div class="grid">
+<div class="c"><h2>road-hazards <span class="m" id="n0"></span></h2><table id="t0"></table></div>
+<div class="c"><h2>trip-scores <span class="m" id="n1"></span></h2><table id="t1"></table></div>
+<div class="c"><h2>sos-alerts <span class="m" id="n2"></span></h2><table id="t2"></table></div></div>
+<p class="m">This page shows a snapshot that a bridge script copied from the Condense output topics (motivationhustlers4_road-hazards, _trip-scores, _sos-alerts) after the roadsense-scorer connector (v1.0.4) processed synthetic input. It is not a live stream and nothing here runs continuously. The main RoadSense dashboard is a separate simulation on an in-memory bus.</p>
+<script>
+const T=["road-hazards","trip-scores","sos-alerts"];
+function cols(t){return t==="road-hazards"?["kind","status","hits","trips","confidence","t"]:t==="trip-scores"?["trip_id","kind","deduction","score","t"]:["kind","status","delivery","peak_g","t"]}
+function fmt(k,v){if(v===null||v===undefined)return "-";if(k==="t")return new Date(v).toISOString().slice(11,19)+"Z";return String(v)}
+async function go(){const r=await (await fetch("/api/condense")).json();const m=document.getElementById("meta");
+if(r.empty){m.textContent="No snapshot yet.";return}
+m.textContent="Snapshot pulled from Condense topics at "+r.pulled_at+". Source: "+r.source+". Not live.";
+T.forEach((t,i)=>{const rows=r.records[t]||[];document.getElementById("n"+i).textContent="("+rows.length+" shown)";
+const c=cols(t);document.getElementById("t"+i).innerHTML="<tr>"+c.map(x=>"<th>"+x+"</th>").join("")+"</tr>"+rows.slice(-12).reverse().map(o=>"<tr>"+c.map(x=>"<td>"+fmt(x,o[x]).replace(/</g,"&lt;")+"</td>").join("")+"</tr>").join("")})}
+go();
+</script></main></body></html>

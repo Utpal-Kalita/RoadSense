@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RoadSense capture</title>
+<style>
+:root{--bg:#0e1116;--panel:#161b22;--line:#262d38;--ink:#e6edf3;--mute:#8b96a5;--acc:#4cc2ff;--ok:#3fb68b;--bad:#ff5d5d}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,sans-serif;padding:16px;max-width:520px;margin-inline:auto}
+h1{font-size:20px;margin:0 0 4px}h1 span{color:var(--acc)}p{color:var(--mute);margin:6px 0 14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px}
+button{width:100%;padding:14px;border-radius:12px;border:0;font-size:17px;font-weight:600;background:var(--acc);color:#04202e;cursor:pointer}
+button.stop{background:#2a323e;color:var(--ink)}button.ok{background:var(--ok);color:#04261b}
+.row{display:flex;justify-content:space-between;padding:4px 0;color:var(--mute)}.row b{color:var(--ink)}
+#cancel{display:none;margin-top:10px;background:var(--bad);color:#fff;font-size:20px;padding:18px}
+label{display:block;color:var(--mute);font-size:13px;margin:8px 0 3px}input{width:100%;padding:10px;border-radius:8px;border:1px solid var(--line);background:#0e1116;color:var(--ink);font-size:16px}
+.warn{font-size:13px;color:#f2b84b}
+</style></head><body>
+<h1>Road<span>Sense</span> capture</h1>
+<p>Streams this phone's motion and location to the live dashboard. Anonymous device ID only. A passenger should hold the phone, never the driver.</p>
+<div class="card">
+  <label>Device ID (anonymous)</label><input id="dev">
+  <label>Trip ID</label><input id="trip">
+  <div style="height:10px"></div>
+  <button id="go">Start streaming</button>
+  <div id="cancelWrap"><button id="cancel">I'm OK - cancel alert</button></div>
+</div>
+<div class="card">
+  <div class="row"><span>Status</span><b id="st">idle</b></div>
+  <div class="row"><span>Speed</span><b id="sp">-</b></div>
+  <div class="row"><span>Batches sent</span><b id="n">0</b></div>
+  <div class="row"><span>Last round trip</span><b id="rt">-</b></div>
+  <div class="row"><span>Peak this trip</span><b id="pk">-</b></div>
+</div>
+<p class="warn">Needs HTTPS and motion/location permission. On iPhone Safari, tap Start to allow motion access. Detection is rule-based and not certified; do not rely on it for safety.</p>
+<script>
+const $=id=>document.getElementById(id);
+$('dev').value=localStorage.rsdev||('phone-'+Math.random().toString(36).slice(2,6));
+$('trip').value='trip-'+new Date().toISOString().slice(0,16).replace(/[-:T]/g,'');
+let buf=[],last={ax:0,ay:0,az:1,gx:0,gy:0,gz:0},gps={lat:0,lon:0,speed_kmh:0,heading:0,ok:false},timer,wid,run=false,n=0,peak=0;
+function onMotion(e){const a=e.accelerationIncludingGravity||{},r=e.rotationRate||{};const G=9.80665;
+  const ax=(a.x||0)/G,ay=(a.y||0)/G,az=(a.z||0)/G;
+  last={ax,ay,az,gx:r.alpha||0,gy:r.beta||0,gz:r.gamma||0};
+  if(Math.hypot(ax,ay,az)>3){$('cancel').style.display='block';clearTimeout(window._ct);window._ct=setTimeout(()=>$('cancel').style.display='none',10000)}}
+async function start(){
+  localStorage.rsdev=$('dev').value;
+  if(typeof DeviceMotionEvent!=='undefined'&&DeviceMotionEvent.requestPermission){const p=await DeviceMotionEvent.requestPermission();if(p!=='granted'){$('st').textContent='motion denied';return}}
+  addEventListener('devicemotion',onMotion);
+  wid=navigator.geolocation.watchPosition(p=>{gps={lat:p.coords.latitude,lon:p.coords.longitude,speed_kmh:(p.coords.speed||0)*3.6,heading:p.coords.heading||0,ok:true};$('sp').textContent=gps.speed_kmh.toFixed(0)+' km/h'},
+    e=>{$('st').textContent='location: '+e.message},{enableHighAccuracy:true,maximumAge:0});
+  run=true;$('go').textContent='Stop';$('go').className='stop';$('st').textContent='streaming';
+  timer=setInterval(()=>{ // 50 Hz sampling
+    const m=Math.hypot(last.ax,last.ay,last.az);peak=Math.max(peak,m);$('pk').textContent=peak.toFixed(2)+' g';
+    buf.push(Object.assign({t:Date.now()},last));
+    if(buf.length>=25)send()},20)}
+async function send(){const samples=buf;buf=[];if(!gps.ok)return;
+  const body={device_id:$('dev').value,trip_id:$('trip').value,sent_at:Date.now(),gps:{lat:gps.lat,lon:gps.lon,speed_kmh:gps.speed_kmh,heading:gps.heading},samples};
+  const t0=performance.now();
+  try{const r=await fetch('/ingest',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)});
+    $('rt').textContent=Math.round(performance.now()-t0)+' ms';if(r.ok){n++;$('n').textContent=n}}catch(e){$('st').textContent='offline'}}
+function stop(){run=false;clearInterval(timer);removeEventListener('devicemotion',onMotion);navigator.geolocation.clearWatch(wid);$('go').textContent='Start streaming';$('go').className='';$('st').textContent='stopped'}
+$('go').onclick=()=>run?stop():start();
+$('cancel').onclick=async()=>{await fetch('/api/cancel/'+encodeURIComponent($('dev').value),{method:'POST'});$('cancel').style.display='none';$('st').textContent='cancel sent'};
+</script></body></html>
